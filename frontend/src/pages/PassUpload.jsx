@@ -104,7 +104,6 @@ export default function PassUpload() {
                 : <span className="muted small">no https link</span>) },
               { label: "MI no.", render: (r) => r.data.mi_no || "—" },
               { label: "Name", render: (r) => r.data.full_name || "—" },
-              ...(passType === "accommodation" ? [{ label: "Hostel", render: (r) => r.data.hostel || "—" }] : []),
               { label: "Phone", render: (r) => r.data.phone || "—" },
               { label: "College", render: (r) => r.data.college || "—" },
             ]}

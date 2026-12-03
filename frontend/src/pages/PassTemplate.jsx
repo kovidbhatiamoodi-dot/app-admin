@@ -53,7 +53,6 @@ function PassPreview({ artwork, design, declaration, note, kind }) {
       </div>
       <div>{label("COLLEGE")}{value("IIT BOMBAY", 10)}</div>
       <div>{label("EMAIL")}<div style={{ fontSize: 9, fontWeight: 700 }}>aarav@example.com</div></div>
-      {kind.passType === "accommodation" && <div>{label("HOSTEL")}{value("HOSTEL 12", 10)}</div>}
     </div>
   );
   return (

@@ -39,7 +39,6 @@ export function passesFromCsv(text, passType = "day", fixedDay = false) {
     full_name: col("full_name", "name", "attendee", "attendee_name"),
     photo_url: col("photo_url", "photo", "photo_link", "image", "image_url", "picture", "pic", "cloudinary_url", "url"),
     day: col("day", "festival_day", "pass_day"),
-    hostel: col("hostel", "accommodation", "room"),
     gender: col("gender", "sex"),
     phone: col("phone", "phone_no", "phone_number", "mobile", "mobile_no", "contact"),
     college: col("college", "college_name", "institute", "institution"),
@@ -52,7 +51,8 @@ export function passesFromCsv(text, passType = "day", fixedDay = false) {
     throw new Error(`Missing column(s): ${missing.map((k) => names[k]).join(", ")}. Found: ${rows[0].join(", ")}.`);
   }
   const details = ["gender", "phone", "college", "email"];
-  const fields = [...required, ...(passType === "accommodation" ? ["hostel"] : []), ...details];
+  // No hostel here: hostel and room come only from the room allotment CSV.
+  const fields = [...required, ...details];
   return rows.slice(1).map((r, n) => ({
     line: n + 2,
     data: Object.fromEntries(fields.filter((k) => idx[k] >= 0).map((k) => [k, (r[idx[k]] || "").trim()])),

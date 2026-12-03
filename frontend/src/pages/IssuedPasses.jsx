@@ -57,7 +57,7 @@ export default function IssuedPasses({ passType = "day" }) {
               </div>
             ) },
             { label: "MI no.", render: (p) => p.miNo || p.userId?.mi_no || "—" },
-            isStay ? { label: "Hostel", render: (p) => p.hostel || "—" } : { label: "Day", key: "day" },
+            ...(isStay ? [] : [{ label: "Day", key: "day" }]),
             { label: "Status", render: (p) => (<div><Badge value={p.status} />{p.revokeReason && <div className="muted small">{p.revokeReason}</div>}</div>) },
             { label: "Verified", render: (p) => fmtDate(p.verifiedAt) },
             { label: "", render: (p) => p.status === "revoked"

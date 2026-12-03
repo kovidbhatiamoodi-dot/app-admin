@@ -17,6 +17,7 @@ import PassUpload from "./pages/PassUpload.jsx";
 import RoomUpload from "./pages/RoomUpload.jsx";
 import FestivalContent from "./pages/FestivalContent.jsx";
 import MapGroups from "./pages/MapGroups.jsx";
+import PassOpens from "./pages/PassOpens.jsx";
 import IssuedPasses from "./pages/IssuedPasses.jsx";
 import Clubs from "./pages/Clubs.jsx";
 import Moderation from "./pages/Moderation.jsx";
@@ -47,6 +48,7 @@ const NAV = [
     { to: "/passes/day/issued", label: "Issued day passes", element: <IssuedPasses key="day" passType="day" /> },
     { to: "/passes/accommodation/issued", label: "Issued accommodation passes", element: <IssuedPasses key="stay" passType="accommodation" /> },
     { to: "/rooms", label: "Rooms (CSV)", element: <RoomUpload /> },
+    { to: "/passes/opens", label: "Pass page opens", element: <PassOpens /> },
   ] },
   { group: "Community", items: [
     { to: "/clubs", label: "Clubs", element: <Clubs /> },

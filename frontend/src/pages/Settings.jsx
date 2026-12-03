@@ -42,7 +42,7 @@ function Editor({ group, value, defaults, path = [], onChange }) {
   if (value && typeof value === "object" && !Array.isArray(value)) {
     return (
       <div className="stack">
-        {Object.keys(value).map((key) => (
+        {Object.keys(value).filter((key) => !HIDDEN.includes([group, ...path, key].join("."))).map((key) => (
           <Editor key={key} group={group} value={value[key]} defaults={defaults?.[key]} path={[...path, key]} onChange={onChange} />
         ))}
       </div>
@@ -145,6 +145,11 @@ function GroupCard({ group, value, defaults, onSaved }) {
   );
 }
 
+// Groups with a page of their own (list editors this generic form can't do).
+const OWN_PAGE = ["festival", "map"];
+// Settings edited on the Pass designs page.
+const HIDDEN = ["passes.design", "passes.declaration", "passes.declarationNote", "passes.layout"];
+
 export default function Settings() {
   const config = useLoad(() => api.get("app-config/admin"));
   const d = config.data;
@@ -153,7 +158,7 @@ export default function Settings() {
       <Loading state={config}>
         {d && (
           <div className="stack">
-            {d.groups.map((group) => (
+            {d.groups.filter((group) => !OWN_PAGE.includes(group.key)).map((group) => (
               <GroupCard key={group.key} group={group} value={getIn(d.config, [group.key])} defaults={d.defaults?.[group.key]} onSaved={config.reload} />
             ))}
           </div>

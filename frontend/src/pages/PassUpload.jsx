@@ -1,16 +1,20 @@
 import { useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { passesFromCsv } from "../csv.js";
-import { PASS_TYPES } from "../passTypes.js";
-import { Card, Field, Page, Table, useAction } from "../ui.jsx";
+import { KIND_TABS, PASS_KINDS } from "../passTypes.js";
+import { Card, Field, Page, Table, Tabs, useAction } from "../ui.jsx";
 
 const BATCH = 100; // the backend takes up to 100 rows per request
 
-// Upload a CSV of who gets a pass (MI number, name, photo link, and the day
-// for day passes). Every valid row becomes a verified pass straight away;
-// there is no Aadhaar step, shortlist or email any more.
-export default function PassUpload({ passType = "day" }) {
-  const kind = PASS_TYPES[passType];
+// Upload a CSV of who gets one kind of pass (Day 1–4, external or internal
+// accommodation): MI number, name, photo link and optional details. Every
+// valid row becomes a verified pass straight away.
+export default function PassUpload() {
+  const params = useParams();
+  const navigate = useNavigate();
+  const kind = PASS_KINDS[params.kind] || PASS_KINDS["day-1"];
+  const passType = kind.passType;
   const [text, setText] = useState("");
   const [fileName, setFileName] = useState("");
   const [error, setError] = useState("");
@@ -22,7 +26,7 @@ export default function PassUpload({ passType = "day" }) {
   let previewError = "";
   if (text.trim()) {
     try {
-      preview = passesFromCsv(text, passType);
+      preview = passesFromCsv(text, passType, true);
     } catch (err) {
       previewError = err.message;
     }
@@ -41,7 +45,7 @@ export default function PassUpload({ passType = "day" }) {
     const url = URL.createObjectURL(new Blob([kind.example + "\n"], { type: "text/csv" }));
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${passType}-passes-example.csv`;
+    a.download = `${kind.key}-passes-example.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -55,7 +59,7 @@ export default function PassUpload({ passType = "day" }) {
       for (let i = 0; i < preview.length; i += BATCH) {
         const batch = preview.slice(i, i + BATCH);
         setProgress(`Uploading ${Math.min(i + BATCH, preview.length)} of ${preview.length}…`);
-        const res = await api.post("festival-admin/passes/upload", { passType, students: batch.map((r) => r.data) });
+        const res = await api.post("festival-admin/passes/upload", { kind: kind.key, students: batch.map((r) => r.data) });
         const d = res.data;
         total.issued += d.issued;
         total.updated += d.updated;
@@ -71,11 +75,12 @@ export default function PassUpload({ passType = "day" }) {
 
   return (
     <Page
-      title={`${kind.name}: upload CSV`}
-      subtitle={`${kind.who} Upload who gets a pass and it appears in their app right away. No Aadhaar step, shortlist or email.`}
+      title="Upload passes (CSV)"
+      subtitle="Each kind of pass has its own sheet. Upload who gets it and the pass appears in their app right away, on that kind's background."
     >
-      <Card title="1. Choose the CSV" actions={<button className="btn btn-small" onClick={downloadExample}>Download example</button>}>
-        <p className="muted">{kind.uploadHint} Photo links must start with https:// (a Cloudinary link works). Uploading the same MI number{passType === "day" ? " and day" : ""} again updates that pass's name and photo.</p>
+      <Tabs tabs={KIND_TABS} value={kind.key} onChange={(k) => { setText(""); setFileName(""); setResult(null); setError(""); navigate(`/passes/upload/${k}`); }} />
+      <Card title={`1. Choose the CSV for ${kind.name}`} actions={<button className="btn btn-small" onClick={downloadExample}>Download example</button>}>
+        <p className="muted">{kind.uploadHint} Photo links must start with https:// (a Cloudinary link works). Uploading the same MI number again updates that pass.{passType === "accommodation" ? " External and internal accommodation share one pass per person: uploading someone to the other sheet moves them." : ""}</p>
         <input type="file" accept=".csv,text/csv" onChange={(e) => readFile(e.target.files?.[0])} />
         <Field label="Or paste CSV">
           <textarea rows={6} value={text} onChange={(e) => { setText(e.target.value); setFileName(""); setResult(null); }} placeholder={kind.example} />
@@ -99,9 +104,9 @@ export default function PassUpload({ passType = "day" }) {
                 : <span className="muted small">no https link</span>) },
               { label: "MI no.", render: (r) => r.data.mi_no || "—" },
               { label: "Name", render: (r) => r.data.full_name || "—" },
-              passType === "day"
-                ? { label: "Day", render: (r) => r.data.day || "—" }
-                : { label: "Hostel", render: (r) => r.data.hostel || "—" },
+              ...(passType === "accommodation" ? [{ label: "Hostel", render: (r) => r.data.hostel || "—" }] : []),
+              { label: "Phone", render: (r) => r.data.phone || "—" },
+              { label: "College", render: (r) => r.data.college || "—" },
             ]}
           />
           {preview.length > 8 && <div className="muted small">…and {preview.length - 8} more.</div>}

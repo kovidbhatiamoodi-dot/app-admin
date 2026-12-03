@@ -21,3 +21,29 @@ export const PASS_TYPES = {
     example: "mi_no,name,photo_url,hostel\nMI-12345,Asha Rao,https://res.cloudinary.com/your-cloud/image/upload/asha.jpg,Hostel 12",
   },
 };
+
+// The six pass kinds. Each has its own background artwork, design and CSV.
+const DETAIL_COLUMNS = "Optional: gender, phone, college, email (blank ones show the attendee's app profile details).";
+const PHOTO = "https://res.cloudinary.com/your-cloud/image/upload/asha.jpg";
+const dayKind = (n) => ({
+  key: `day-${n}`,
+  passType: "day",
+  tab: `Day ${n}`,
+  name: `Day ${n} passes`,
+  single: `Day ${n} pass`,
+  uploadHint: `Columns: MI number, name, photo link. ${DETAIL_COLUMNS} No day column: everyone in this sheet gets a Day ${n} pass.`,
+  example: `mi_no,name,photo_url,gender,phone,college,email\nMI-12345,Asha Rao,${PHOTO},Female,9999999999,IIT Bombay,asha@example.com`,
+});
+const accoKind = (type, label) => ({
+  key: `acco-${type}`,
+  passType: "accommodation",
+  tab: `${label} acco`,
+  name: `${label} accommodation passes`,
+  single: `${label.toLowerCase()} accommodation pass`,
+  uploadHint: `Columns: MI number, name, photo link. Optional: hostel. ${DETAIL_COLUMNS} One pass per person, valid on every festival day.`,
+  example: `mi_no,name,photo_url,hostel,gender,phone,college,email\nMI-12345,Asha Rao,${PHOTO},Hostel 12,Female,9999999999,IIT Bombay,asha@example.com`,
+});
+export const PASS_KINDS = Object.fromEntries(
+  [dayKind(1), dayKind(2), dayKind(3), dayKind(4), accoKind("external", "External"), accoKind("internal", "Internal")].map((k) => [k.key, k]),
+);
+export const KIND_TABS = Object.values(PASS_KINDS).map((k) => ({ value: k.key, label: k.tab }));

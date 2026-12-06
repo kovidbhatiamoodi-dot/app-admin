@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { api } from "../api.js";
 import { Badge, Card, Loading, Page, Table, fmtDate, useLoad } from "../ui.jsx";
+import EventBookingSwitch from "./EventBookingSwitch.jsx";
 
 export default function Dashboard() {
   const stats = useLoad(() => api.get("admin/stats"));
@@ -40,6 +41,8 @@ export default function Dashboard() {
           {audit.data.issues.length} placeholder or empty content item(s) would look unfinished to App Review. <Link to="/readiness">Review them</Link>
         </div>
       )}
+
+      <EventBookingSwitch />
 
       <Card title="Live events" actions={<button className="btn btn-small" onClick={live.reload}>Refresh</button>}>
         <Loading state={live}>

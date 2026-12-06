@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { Card, Loading, Page, confirmAction, useAction, useLoad } from "../ui.jsx";
+import EventBookingSwitch from "./EventBookingSwitch.jsx";
 
 // Friendly labels for known settings; anything else shows its key.
 const LABELS = {
@@ -9,6 +10,7 @@ const LABELS = {
   "app.maintenance.title": "Maintenance title",
   "app.maintenance.message": "Maintenance message",
   "app.supportEmail": "Support email",
+  "features.booking": "Event booking (event tickets, QR tickets, waitlist, My bookings) — off hides it in the app",
   "features.registration": "New sign-ups",
   "features.placeSuggestions": "Place suggestions",
   "features.qrScanning": "QR scanning at venues",
@@ -158,6 +160,7 @@ export default function Settings() {
       <Loading state={config}>
         {d && (
           <div className="stack">
+            <EventBookingSwitch config={config} />
             {d.groups.filter((group) => !OWN_PAGE.includes(group.key)).map((group) => (
               <GroupCard key={group.key} group={group} value={getIn(d.config, [group.key])} defaults={d.defaults?.[group.key]} onSaved={config.reload} />
             ))}

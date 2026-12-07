@@ -1,19 +1,28 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { passesFromCsv } from "../csv.js";
-import { KIND_TABS, PASS_KINDS } from "../passTypes.js";
-import { Card, Field, Page, Table, Tabs, useAction } from "../ui.jsx";
+import { csvExample, uploadHint, useCategories, validity } from "../passCategories.js";
+import { Card, Field, Loading, Page, Table, Tabs, confirmAction, useAction } from "../ui.jsx";
 
 const BATCH = 100; // the backend takes up to 100 rows per request
 
-// Upload a CSV of who gets one kind of pass (Day 1–4, external or internal
-// accommodation): MI number, name, photo link and optional details. Every
-// valid row becomes a verified pass straight away.
+// Upload a CSV of who gets one pass category (from the Pass categories page):
+// MI number, name, photo link and optional details. Every valid row becomes a
+// verified pass straight away.
 export default function PassUpload() {
   const params = useParams();
+  const categories = useCategories();
+  const list = categories.data || [];
+  const kind = list.find((c) => c.key === params.kind);
+  if (categories.loading && !categories.data) return <Page title="Upload passes (CSV)"><Loading state={categories} /></Page>;
+  if (!list.length) return <Page title="Upload passes (CSV)"><Card><p>No pass categories yet. <Link to="/passes/categories">Add one first.</Link></p></Card></Page>;
+  if (!kind) return <Navigate to={`/passes/upload/${list[0].key}`} replace />;
+  return <CategoryUpload key={kind.key} kind={kind} categories={list} onChanged={categories.reload} />;
+}
+
+function CategoryUpload({ kind, categories, onChanged }) {
   const navigate = useNavigate();
-  const kind = PASS_KINDS[params.kind] || PASS_KINDS["day-1"];
   const passType = kind.passType;
   const [text, setText] = useState("");
   const [fileName, setFileName] = useState("");
@@ -42,7 +51,7 @@ export default function PassUpload() {
   };
 
   const downloadExample = () => {
-    const url = URL.createObjectURL(new Blob([kind.example + "\n"], { type: "text/csv" }));
+    const url = URL.createObjectURL(new Blob([csvExample() + "\n"], { type: "text/csv" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = `${kind.key}-passes-example.csv`;
@@ -70,20 +79,29 @@ export default function PassUpload() {
       return total;
     }, (t) => `${t.issued + t.updated} pass(es) uploaded${t.errors.length ? `, ${t.errors.length} row(s) skipped` : ""}`);
     setProgress(null);
-    if (done) setResult(done);
+    if (done) { setResult(done); onChanged(); }
+  };
+
+  const clear = async () => {
+    if (!confirmAction(`Delete every pass uploaded for "${kind.name}"?\n\n${kind.uploaded} uploaded row(s) and ${kind.issued} pass(es) in attendees' apps will be removed. This cannot be undone.`)) return;
+    const ok = await run(() => api.del(`festival-admin/passes/categories/${kind.key}/passes`), (r) => r?.message || "Passes deleted");
+    if (ok) { setResult(null); onChanged(); }
   };
 
   return (
     <Page
       title="Upload passes (CSV)"
-      subtitle="Each kind of pass has its own sheet. Upload who gets it and the pass appears in their app right away, on that kind's background."
+      subtitle="Each pass category has its own sheet. Upload who gets it and the pass appears in their app during the category's validity window, on its background."
     >
-      <Tabs tabs={KIND_TABS} value={kind.key} onChange={(k) => { setText(""); setFileName(""); setResult(null); setError(""); navigate(`/passes/upload/${k}`); }} />
-      <Card title={`1. Choose the CSV for ${kind.name}`} actions={<button className="btn btn-small" onClick={downloadExample}>Download example</button>}>
-        <p className="muted">{kind.uploadHint} Photo links must start with https:// (a Cloudinary link works). Uploading the same MI number again updates that pass.{passType === "accommodation" ? " External and internal accommodation share one pass per person: uploading someone to the other sheet moves them." : ""}</p>
+      <Tabs tabs={categories.map((c) => ({ value: c.key, label: c.name, count: c.uploaded }))} value={kind.key} onChange={(k) => navigate(`/passes/upload/${k}`)} />
+      <Card title={`${kind.name}: what is uploaded now`} actions={<button className="btn btn-small btn-danger" disabled={busy || !(kind.uploaded + kind.issued)} onClick={clear}>Delete this CSV's passes</button>}>
+        <p className="muted">{kind.uploaded} row(s) uploaded, {kind.issued} pass(es) in attendees' apps. Valid: {validity(kind)} (change it on <Link to="/passes/categories">Pass categories</Link>). Uploading again adds new people and updates existing ones; delete first to replace the whole sheet.</p>
+      </Card>
+      <Card title={`1. Choose the CSV for ${kind.name} passes`} actions={<button className="btn btn-small" onClick={downloadExample}>Download example</button>}>
+        <p className="muted">{uploadHint(kind)} Photo links must start with https:// (a Cloudinary link works). Uploading the same MI number again updates that pass.</p>
         <input type="file" accept=".csv,text/csv" onChange={(e) => readFile(e.target.files?.[0])} />
         <Field label="Or paste CSV">
-          <textarea rows={6} value={text} onChange={(e) => { setText(e.target.value); setFileName(""); setResult(null); }} placeholder={kind.example} />
+          <textarea rows={6} value={text} onChange={(e) => { setText(e.target.value); setFileName(""); setResult(null); }} placeholder={csvExample()} />
         </Field>
         {(error || previewError) && <div className="notice notice-error">{error || previewError}</div>}
       </Card>

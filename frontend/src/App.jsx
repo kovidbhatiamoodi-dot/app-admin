@@ -12,6 +12,7 @@ import Places from "./pages/Places.jsx";
 import Installations from "./pages/Installations.jsx";
 import Announcements from "./pages/Announcements.jsx";
 import Notifications from "./pages/Notifications.jsx";
+import PassCategories from "./pages/PassCategories.jsx";
 import PassTemplate from "./pages/PassTemplate.jsx";
 import PassUpload from "./pages/PassUpload.jsx";
 import RoomUpload from "./pages/RoomUpload.jsx";
@@ -43,10 +44,10 @@ const NAV = [
     { to: "/notifications", label: "Push notifications", element: <Notifications /> },
   ] },
   { group: "Passes", items: [
-    { to: "/passes/design/day-1", match: "/passes/design/:kind", label: "Pass designs", element: <PassTemplate /> },
-    { to: "/passes/upload/day-1", match: "/passes/upload/:kind", label: "Upload passes (CSV)", element: <PassUpload /> },
-    { to: "/passes/day/issued", label: "Issued day passes", element: <IssuedPasses key="day" passType="day" /> },
-    { to: "/passes/accommodation/issued", label: "Issued accommodation passes", element: <IssuedPasses key="stay" passType="accommodation" /> },
+    { to: "/passes/categories", label: "Pass categories", element: <PassCategories /> },
+    { to: "/passes/design", match: "/passes/design/:kind?", label: "Pass designs", element: <PassTemplate /> },
+    { to: "/passes/upload", match: "/passes/upload/:kind?", label: "Upload passes (CSV)", element: <PassUpload /> },
+    { to: "/passes/issued", match: "/passes/issued/:kind?", label: "Issued passes", element: <IssuedPasses /> },
     { to: "/rooms", label: "Rooms (CSV)", element: <RoomUpload /> },
     { to: "/passes/opens", label: "Pass page opens", element: <PassOpens /> },
   ] },
@@ -103,7 +104,7 @@ export default function App() {
             <div key={section.group} className="nav-group">
               <div className="nav-title">{section.group}</div>
               {section.items.map((item) => (
-                <NavLink key={item.to} to={item.to} end={item.to === "/"} className={({ isActive }) => `nav-link ${isActive || (item.match && pathname.startsWith(item.match.replace("/:kind", "/"))) ? "nav-active" : ""}`}>
+                <NavLink key={item.to} to={item.to} end={item.to === "/"} className={({ isActive }) => `nav-link ${isActive || (item.match && pathname.startsWith(item.match.replace("/:kind?", ""))) ? "nav-active" : ""}`}>
                   {item.label}
                 </NavLink>
               ))}
@@ -121,17 +122,10 @@ export default function App() {
           {NAV.flatMap((s) => s.items).map((item) => (
             <Route key={item.to} path={item.match || item.to} element={item.element} />
           ))}
-          {/* Links from before passes were split by type. */}
-          <Route path="/passes/template" element={<Navigate to="/passes/design/day-1" replace />} />
-          <Route path="/passes/day/template" element={<Navigate to="/passes/design/day-1" replace />} />
-          <Route path="/passes/accommodation/template" element={<Navigate to="/passes/design/acco-external" replace />} />
-          <Route path="/passes/day/upload" element={<Navigate to="/passes/upload/day-1" replace />} />
-          <Route path="/passes/accommodation/upload" element={<Navigate to="/passes/upload/acco-external" replace />} />
-          {/* The old Aadhaar registration pages now go to the CSV upload. */}
-          <Route path="/passes/registrations" element={<Navigate to="/passes/upload/day-1" replace />} />
-          <Route path="/passes/day/registrations" element={<Navigate to="/passes/upload/day-1" replace />} />
-          <Route path="/passes/accommodation/registrations" element={<Navigate to="/passes/upload/acco-external" replace />} />
-          <Route path="/passes/issued" element={<Navigate to="/passes/day/issued" replace />} />
+          {/* Links from before pass categories existed. */}
+          {["/passes/template", "/passes/day/template", "/passes/accommodation/template"].map((path) => <Route key={path} path={path} element={<Navigate to="/passes/design" replace />} />)}
+          {["/passes/day/upload", "/passes/accommodation/upload", "/passes/registrations", "/passes/day/registrations", "/passes/accommodation/registrations"].map((path) => <Route key={path} path={path} element={<Navigate to="/passes/upload" replace />} />)}
+          {["/passes/day/issued", "/passes/accommodation/issued"].map((path) => <Route key={path} path={path} element={<Navigate to="/passes/issued" replace />} />)}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>

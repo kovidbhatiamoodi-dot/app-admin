@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { Card, Field, Loading, Page, Tabs, confirmAction, useAction, useLoad } from "../ui.jsx";
-import { KIND_TABS, PASS_KINDS } from "../passTypes.js";
+import { useCategories } from "../passCategories.js";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const TYPES = ["image/png", "image/jpeg", "image/webp"];
 const SIDES = ["right", "left"];
 
 const defaultDesign = (kind) => ({
-  title: kind.passType === "accommodation" ? `${kind.tab.replace(" acco", "").toUpperCase()} ACCOMMODATION PASS` : `DAY - ${kind.key.slice(4)} VISITOR PASS`,
+  title: `${kind.name.toUpperCase()} PASS`.slice(0, 60),
   textColor: "#111111",
   topSpace: 16,
   photoSize: 32,
@@ -81,10 +81,20 @@ const readDimensions = (file) =>
     img.src = url;
   });
 
+// Picks the category from the URL; the pages below work on one category.
 export default function PassTemplate() {
   const params = useParams();
+  const categories = useCategories();
+  const list = categories.data || [];
+  const kind = list.find((c) => c.key === params.kind);
+  if (categories.loading && !categories.data) return <Page title="Pass designs"><Loading state={categories} /></Page>;
+  if (!list.length) return <Page title="Pass designs"><Card><p>No pass categories yet. <Link to="/passes/categories">Add one first.</Link></p></Card></Page>;
+  if (!kind) return <Navigate to={`/passes/design/${list[0].key}`} replace />;
+  return <CategoryDesign key={kind.key} kind={kind} categories={list} />;
+}
+
+function CategoryDesign({ kind, categories }) {
   const navigate = useNavigate();
-  const kind = PASS_KINDS[params.kind] || PASS_KINDS["day-1"];
   const current = useLoad(() => api.get("festival-admin/passes/template", { kind: kind.key }), [kind.key]);
   const config = useLoad(() => api.get("app-config/admin"));
   const [art, setArt] = useState(null); // { file, url, width, height }
@@ -96,7 +106,6 @@ export default function PassTemplate() {
   const input = useRef(null);
 
   useEffect(() => () => art?.url && URL.revokeObjectURL(art.url), [art]);
-  useEffect(() => { setArt(null); setDesignDraft(null); setProblem(""); }, [kind.key]);
 
   const passes = config.data?.config?.passes || {};
   const design = designDraft || { ...defaultDesign(kind), ...(passes.design?.[kind.key] || {}) };
@@ -126,7 +135,7 @@ export default function PassTemplate() {
 
   const publishArt = async () => {
     if (!art) return;
-    if (!confirmAction(`Use this background for every ${kind.single} in the app?`)) return;
+    if (!confirmAction(`Use this background for every ${kind.name} pass in the app?`)) return;
     const form = new FormData();
     form.append("artwork", art.file, art.file.name);
     const result = await run(() => api.upload(`festival-admin/passes/template?kind=${kind.key}`, form), `${kind.name}: background published to the app`);
@@ -165,17 +174,17 @@ export default function PassTemplate() {
   return (
     <Page
       title="Pass designs"
-      subtitle="Each kind of pass has its own background (logo and colours) and its own heading. The app draws the attendee's details, photo, QR and the declaration on top. Changes need no app release."
+      subtitle="Each pass category has its own background (logo and colours) and its own heading. The app draws the attendee's details, photo, QR and the declaration on top. Changes need no app release."
     >
-      <Tabs tabs={KIND_TABS} value={kind.key} onChange={(k) => navigate(`/passes/design/${k}`)} />
+      <Tabs tabs={categories.map((c) => ({ value: c.key, label: c.name }))} value={kind.key} onChange={(k) => navigate(`/passes/design/${k}`)} />
       <div className="grid-2">
-        <Card title={`Preview: ${kind.name}`}>
+        <Card title={`Preview: ${kind.name} pass`}>
           <Loading state={config}>
             <div className="pass-preview-wrap">
               <PassPreview artwork={artwork} design={design} declaration={decl.declaration} note={decl.declarationNote} kind={kind} />
               <div className="stack">
                 {art ? <span className="notice notice-info">Previewing the new background (not published yet).</span>
-                  : live ? <span className="muted small">{live.inherited ? "Uses the older shared background. Upload one for this kind." : `Background version ${live.version?.slice(0, 8)}`}</span>
+                  : live ? <span className="muted small">{`Background version ${live.version?.slice(0, 8)}`}</span>
                   : <span className="muted small">No background yet. The app shows a plain colour until one is uploaded.</span>}
                 <span className="muted small">Sample attendee. Text is drawn by the app; keep it out of the artwork.</span>
               </div>
@@ -222,7 +231,7 @@ export default function PassTemplate() {
               <label className="row">Photo and QR on the
                 <select value={design.mediaSide} onChange={(e) => setDesign("mediaSide", e.target.value)}>{SIDES.map((s) => <option key={s}>{s}</option>)}</select></label>
               <label className="row"><input type="checkbox" checked={design.qrFirst} onChange={(e) => setDesign("qrFirst", e.target.checked)} /> QR above the photo</label>
-              <Field label="Declaration for this kind only" hint="Leave empty to use the common declaration below. One point per line.">
+              <Field label="Declaration for this category only" hint="Leave empty to use the common declaration below. One point per line.">
                 <textarea rows={3} value={design.declaration} onChange={(e) => setDesign("declaration", e.target.value)} />
               </Field>
               {designDraft && <button className="btn" onClick={() => setDesignDraft(null)}>Discard changes</button>}

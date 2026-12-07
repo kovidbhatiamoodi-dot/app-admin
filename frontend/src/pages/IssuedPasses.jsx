@@ -19,7 +19,7 @@ export default function IssuedPasses() {
   const update = (patch) => setFilters({ ...filters, ...patch, page: patch.page ?? 1 });
 
   const revoke = async (p) => {
-    const reason = window.prompt(`Revoke ${p.fullName || p.miNo}'s ${category?.name || p.day} pass? The app will show "Pass unavailable". Reason (kept on record):`);
+    const reason = window.prompt(`Revoke ${p.fullName || p.miNo}'s ${category?.name || p.day} pass? It disappears from their app. Reason (kept on record):`);
     if (reason === null) return;
     await run(() => api.post(`festival-admin/passes/issued/${p._id}/revoke`, { reason }), "Pass revoked");
     list.reload();
@@ -32,7 +32,7 @@ export default function IssuedPasses() {
   if (categories.data?.length && !category) return <Navigate to={`/passes/issued/${categories.data[0].key}`} replace />;
 
   return (
-    <Page title="Issued passes" subtitle="The passes as attendees see them in the app. A pass shows only while its category is valid. Revoke one to stop it being shown; the gate must still check the MI number.">
+    <Page title="Issued passes" subtitle="The passes as attendees see them in the app. A pass shows only while its category is valid. Revoking one removes it from the attendee's app straight away (Restore brings it back); the gate must still check the MI number.">
       <Loading state={categories}>
         <Tabs tabs={(categories.data || []).map((c) => ({ value: c.key, label: c.name, count: c.issued }))} value={key} onChange={(k) => { setFilters({ status: "", search: "", page: 1 }); navigate(`/passes/issued/${k}`); }} />
         {category && <p className="muted small">Valid: {validity(category)}</p>}

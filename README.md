@@ -2,6 +2,26 @@
 
 One place to run every part of the Mood Indigo app: events, bookings, passes, community, users and live settings.
 
+### Independent pass preview designer
+
+**Pass designs** opens a preview-only editor. **Match image 3** places the
+attendee fields, square photo/QR placeholders, declaration and footer in
+separate boxes. Drag a box or use its position, width, height, font, text-size,
+colour and visibility controls. Resizing the declaration never moves the other
+boxes and never scales the entire declaration into tiny text. Overflow is
+reported so the box can be enlarged or the text size adjusted explicitly.
+
+The reference assumes the heading is printed on the uploaded background; the
+separate heading starts hidden. **Show image 3** displays the supplied target
+beside the canvas. **Save preview draft** stores only the layout in this
+browser, separately for each category. **Download preview layout** exports a
+JSON copy. A newly selected background stays in the current tab.
+
+These preview positions and styles do **not** publish to the attendee app.
+The existing supported app controls and background publishing remain under
+**Installed app settings — fixed layout and publishing**. This keeps the
+attendee renderer unchanged.
+
 ```
 admin-panel/
   frontend/   React (Vite) panel UI

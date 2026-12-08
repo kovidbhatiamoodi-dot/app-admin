@@ -198,3 +198,37 @@ td .row { flex-wrap: nowrap; }
 .checklist { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .checklist li { display: flex; gap: 10px; align-items: flex-start; }
 code { font-size: 12px; background: var(--line); padding: 1px 5px; border-radius: 4px; }
+
+/* Independent reference designer. This layout is a local preview draft. */
+.pass-layout-studio { display: grid; gap: 16px; }
+.layout-studio-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.layout-studio-head h2 { display: flex; gap: 10px; align-items: center; }
+.layout-studio-head p { margin: 8px 0 0; }
+.layout-scope-note { font-size: 12px; line-height: 1.5; margin: 0; }
+.layout-workspace { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+.layout-canvas-card { display: grid; gap: 14px; min-width: 0; }
+.layout-canvas-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.layout-canvas-pair { display: flex; align-items: flex-start; justify-content: center; gap: 16px; }
+.layout-stage { position: relative; width: 100%; max-width: 420px; flex: 1; min-width: 0; overflow: hidden; background: #eee; box-shadow: 0 8px 30px rgb(0 0 0 / .18); }
+.layout-canvas { position: absolute; top: 0; left: 0; transform-origin: top left; overflow: hidden; color: #111; user-select: none; }
+.layout-artwork, .layout-empty-artwork { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.layout-empty-artwork { background: linear-gradient(#f8ee92, #f7a51e 62%, #f2640f); }
+.layout-element { position: absolute; cursor: grab; touch-action: none; outline: none; }
+.layout-element:active { cursor: grabbing; }
+.layout-element-content { width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+.layout-element.layout-guides { outline: 1.8px dashed rgb(75 63 214 / .55); }
+.layout-element.layout-selected, .layout-element:focus-visible { outline: 4px solid #7463ff; z-index: 2; }
+.layout-selection-name { position: absolute; top: -30px; left: 0; font: 20px/1.2 sans-serif; background: #4b3fd6; color: #fff; padding: 3px 8px; pointer-events: none; white-space: nowrap; }
+.layout-target { width: 45%; max-width: 300px; height: auto; object-fit: contain; }
+.layout-inspector { display: grid; gap: 12px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.layout-inspector p, .layout-canvas-card p { margin: 0; }
+.layout-coordinates { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.layout-number { display: grid; gap: 5px; min-width: 0; font-size: 12px; }
+.layout-number input { width: 100%; }
+.layout-file-picker { position: relative; display: inline-flex; justify-self: start; cursor: pointer; }
+.layout-file-picker input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.legacy-pass-settings { margin-top: 28px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; }
+.legacy-pass-settings > summary { cursor: pointer; font-size: 15px; font-weight: 600; }
+.legacy-pass-settings[open] > summary { margin-bottom: 16px; }
+@media (max-width: 1120px) { .layout-workspace { grid-template-columns: minmax(0, 1fr) 290px; } }
+@media (max-width: 700px) { .layout-workspace { grid-template-columns: 1fr; } .layout-inspector { position: static; max-height: none; } }

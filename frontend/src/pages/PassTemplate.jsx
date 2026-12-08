@@ -4,6 +4,8 @@ import { api } from "../api.js";
 import { Card, Field, Loading, Page, Tabs, confirmAction, useAction, useLoad } from "../ui.jsx";
 import { useCategories } from "../passCategories.js";
 import PassPreview from "../PassPreview.jsx";
+import PassLayoutDesigner from "../PassLayoutDesigner.jsx";
+import { previewArtworkUrl } from "../passPreviewLayout.js";
 import { cleanDesign, editableDesign, passGeometry, readablePassDesign, referenceDesign } from "../passDesign.js";
 
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -101,7 +103,7 @@ function CategoryDesign({ kind, categories }) {
   };
 
   const live = current.data;
-  const artwork = art?.url || live?.image_url;
+  const artwork = previewArtworkUrl(art?.url || live?.image_url, import.meta.env.DEV, window.location.hostname);
   const landscape = art && art.height < art.width;
   const geometry = passGeometry(design);
   const reference = `${import.meta.env.BASE_URL}pass-references/${kind.key.startsWith("day-") ? "visitor" : "special"}.jpg`;
@@ -113,9 +115,12 @@ function CategoryDesign({ kind, categories }) {
   return (
     <Page
       title="Pass designs"
-      subtitle="Each pass category has its own background (logo and colours) and its own heading. The app draws the attendee's details, photo, QR and the declaration on top. Changes need no app release."
+      subtitle="Design a reference-matched preview with independent text, photo, QR and declaration areas. Existing app publishing settings are kept below."
     >
       <Tabs tabs={categories.map((c) => ({ value: c.key, label: c.name }))} value={kind.key} onChange={changeKind} />
+      <PassLayoutDesigner key={kind.key} kind={kind} artwork={artwork} onChooseFile={choose} artworkName={art?.file.name} problem={problem} />
+      <details className="legacy-pass-settings">
+      <summary>Installed app settings — fixed layout and publishing</summary>
       <div className="notice notice-info">
         <strong>Controls supported by the current app</strong>
         <p>Background, heading, text colour, logo space, photo/QR sizes, left/right placement, photo/QR order and declaration text can be published here without an app release.</p>
@@ -214,6 +219,7 @@ function CategoryDesign({ kind, categories }) {
           <input value={decl.declarationNote} maxLength={200} onChange={(e) => setDeclDraft({ ...decl, declarationNote: e.target.value })} />
         </Field>
       </Card>
+      </details>
     </Page>
   );
 }

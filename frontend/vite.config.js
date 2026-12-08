@@ -12,6 +12,7 @@ export default defineConfig({
     port: 5174,
     proxy: {
       "/admin-panel/api": { target: process.env.APP_BACKEND_URL || "http://localhost:5000", changeOrigin: false },
+      "/uploads/pass-templates/": { target: process.env.APP_BACKEND_URL || "http://localhost:5000", changeOrigin: false },
     },
   },
   build: { outDir: "dist", sourcemap: false },

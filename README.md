@@ -177,3 +177,10 @@ They cover sign-in, the token never reaching the browser, CSRF, the allowlist, e
 - `GET /festival-admin/content-audit`: placeholder/empty content report.
 - `GET /festival-admin/passes/issued`, `POST …/issued/:id/revoke`, `POST …/issued/:id/restore`: issued pass management.
 - `GET /admin/threads/reports`, `PATCH /admin/threads/reports/:id/resolve`: community reports.
+
+### Anton typography
+
+Attendee app 1.2.4+23 uses bundled Anton throughout. The pass designer also uses
+Anton for values, labels and declarations so the preview matches that release.
+Existing `display`, `sans` and `serif` layout keys remain compatible and resolve
+to Anton in updated apps. The older-build preview keeps its original fonts.

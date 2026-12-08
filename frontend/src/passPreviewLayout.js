@@ -2,7 +2,8 @@ import { referenceDesign } from './passDesign.js';
 
 export const PREVIEW_ASPECT = 1.414;
 export const PREVIEW_DRAFT_VERSION = 1;
-export const PREVIEW_FONTS = { display: 'PassDisplay, sans-serif', sans: 'PassPoppins, sans-serif', serif: 'PassSerif, serif' };
+// Keep existing layout keys compatible while matching the app's Anton typography.
+export const PREVIEW_FONTS = { display: 'PassAnton, sans-serif', sans: 'PassAnton, sans-serif', serif: 'PassAnton, sans-serif' };
 const number = (value, fallback, min, max) => Number.isFinite(Number(value)) ? Math.min(max, Math.max(min, Number(value))) : fallback;
 const color = (value, fallback) => /^#[a-f0-9]{6}$/i.test(value || '') ? value : fallback;
 const box = (id, type, name, x, y, width, height, extra = {}) => ({

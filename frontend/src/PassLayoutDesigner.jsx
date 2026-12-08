@@ -13,8 +13,8 @@ function ElementContent({ element }) {
     {QR.slice(0, 81).split('').map((cell, i) => <i key={i} style={{ background: cell === '1' ? '#111' : '#fff' }} />)}
   </div>;
   const valueStyle = { fontSize: element.fontSize * 10, lineHeight: element.lineHeight, fontWeight: element.bold ? 700 : 400,
-    fontFamily: PREVIEW_FONTS[element.font], fontStyle: element.font === 'serif' ? 'italic' : 'normal', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: element.color, textAlign: element.align };
-  const label = element.label && <div style={{ fontFamily: 'PassPoppins, sans-serif', fontStyle: 'normal', fontSize: element.labelSize * 10, fontWeight: 700, lineHeight: 1.1, marginBottom: element.type === 'declaration' ? 10 : 0 }}>{element.label}</div>;
+    fontFamily: PREVIEW_FONTS[element.font], fontStyle: 'normal', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: element.color, textAlign: element.align };
+  const label = element.label && <div style={{ fontFamily: 'PassAnton, sans-serif', fontStyle: 'normal', fontSize: element.labelSize * 10, fontWeight: 700, lineHeight: 1.1, marginBottom: element.type === 'declaration' ? 10 : 0 }}>{element.label}</div>;
   if (element.type === 'declaration') return <div style={valueStyle}>
     {label}
     <ol style={{ margin: 0, paddingLeft: 21 }}>
@@ -183,7 +183,7 @@ export default function PassLayoutDesigner({ kind, artwork, artworkFile, publish
             {['field', 'declaration'].includes(selected.type) && <Numeric label="Label size (% of width)" value={selected.labelSize} min={.8} max={10} onChange={(labelSize) => change(selected.id, { labelSize })} />}
             <Numeric label="Line spacing" value={selected.lineHeight} min={1} max={2} onChange={(lineHeight) => change(selected.id, { lineHeight })} />
           </div>
-          <Field label="Font"><select value={selected.font} onChange={(event) => change(selected.id, { font: event.target.value })}><option value="display">Condensed display</option><option value="sans">Poppins</option><option value="serif">Serif</option></select></Field>
+          <Field label="Font"><input value="Anton" readOnly /><span className="muted small">App version 1.2.4 and newer uses Anton for all text.</span></Field>
           <div className="row"><label className="row">Text colour <input type="color" value={selected.color} onChange={(event) => change(selected.id, { color: event.target.value })} /></label>
             <label className="row"><input type="checkbox" checked={selected.bold} onChange={(event) => change(selected.id, { bold: event.target.checked })} /> Bold</label></div>
           <Field label="Alignment"><select value={selected.align} onChange={(event) => change(selected.id, { align: event.target.value })}><option value="left">Left</option><option value="center">Centre</option><option value="right">Right</option></select></Field>

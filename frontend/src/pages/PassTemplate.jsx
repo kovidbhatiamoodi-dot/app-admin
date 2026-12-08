@@ -3,74 +3,12 @@ import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { Card, Field, Loading, Page, Tabs, confirmAction, useAction, useLoad } from "../ui.jsx";
 import { useCategories } from "../passCategories.js";
+import PassPreview from "../PassPreview.jsx";
+import { cleanDesign, defaultDesign, passGeometry, referenceDesign } from "../passDesign.js";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const TYPES = ["image/png", "image/jpeg", "image/webp"];
 const SIDES = ["right", "left"];
-
-const defaultDesign = (kind) => ({
-  title: `${kind.name.toUpperCase()} PASS`.slice(0, 60),
-  textColor: "#111111",
-  topSpace: 16,
-  photoSize: 32,
-  qrSize: 32,
-  mediaSide: "right",
-  qrFirst: false,
-  declaration: "",
-});
-const clamp = (v, lo, hi, fallback) => {
-  const n = Number(v);
-  return Number.isFinite(n) ? Math.min(hi, Math.max(lo, Math.round(n))) : fallback;
-};
-const lines = (text) => String(text || "").split("\n").map((l) => l.trim()).filter(Boolean);
-
-// A static 9×9 pattern standing in for the attendee's QR code.
-const QR = "111111101100000101101110101101110101100000101111111101000000000110101011010110101001101011100010110100101";
-
-// A to-scale sketch of the pass as the app draws it: the artwork fills the
-// pass, then heading, details, photo, QR and declaration go on top.
-function PassPreview({ artwork, design, declaration, note, kind }) {
-  const w = 300;
-  const media = (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8, alignItems: "center", width: `${Math.max(design.photoSize, design.qrSize)}%`, flex: "none" }}>
-      {[
-        <div key="photo" style={{ width: `${(design.photoSize / Math.max(design.photoSize, design.qrSize)) * 100}%`, aspectRatio: "0.87", background: "#d5d5d5", borderRadius: 4, display: "grid", placeItems: "center", fontSize: 9, color: "#555" }}>PHOTO</div>,
-        <div key="qr" style={{ width: `${(design.qrSize / Math.max(design.photoSize, design.qrSize)) * 100}%`, aspectRatio: "1", background: "#fff", padding: 4, borderRadius: 4, display: "grid", gridTemplateColumns: "repeat(9, 1fr)", gap: 0 }}>
-          {QR.slice(0, 81).split("").map((c, i) => <i key={i} style={{ background: c === "1" ? "#111" : "transparent" }} />)}
-        </div>,
-      ][design.qrFirst ? "reverse" : "slice"]()}
-    </div>
-  );
-  const label = (text) => <div style={{ fontSize: 7, fontWeight: 800, letterSpacing: ".04em" }}>{text}</div>;
-  const value = (text, size = 13) => <div style={{ fontSize: size, fontWeight: 900, lineHeight: 1.05, fontFamily: "Impact, 'Arial Narrow', sans-serif" }}>{text}</div>;
-  const details = (
-    <div style={{ flex: 1, display: "grid", gap: 7, alignContent: "start" }}>
-      <div>{label("MI NUMBER")}{value("MI-ABC-0001", 16)}</div>
-      <div>{label("NAME")}{value("AARAV SHARMA", 16)}</div>
-      <div style={{ display: "flex", gap: 10 }}>
-        <div>{label("GENDER")}{value("MALE", 10)}</div>
-        <div>{label("PHONE")}{value("9999999999", 10)}</div>
-      </div>
-      <div>{label("COLLEGE")}{value("IIT BOMBAY", 10)}</div>
-      <div>{label("EMAIL")}<div style={{ fontSize: 9, fontWeight: 700 }}>aarav@example.com</div></div>
-    </div>
-  );
-  return (
-    <div style={{ position: "relative", width: w, aspectRatio: "1 / 1.414", borderRadius: 10, overflow: "hidden", background: artwork ? "#ddd" : "linear-gradient(#f6ea8c, #f7a41c 70%, #f26b10)", color: design.textColor, flex: "none", boxShadow: "0 12px 30px rgb(0 0 0 / .3)" }}>
-      {artwork && <img src={artwork} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />}
-      <div style={{ position: "absolute", inset: 0, padding: "0 6%", display: "flex", flexDirection: "column" }}>
-        <div style={{ height: `${design.topSpace}%`, flex: "none" }} />
-        <div style={{ textAlign: "center", fontWeight: 900, fontSize: kind.passType === "accommodation" ? 17 : 16, fontFamily: "Impact, 'Arial Narrow', sans-serif", margin: "2px 0 10px" }}>{design.title}</div>
-        <div style={{ display: "flex", gap: 10, flexDirection: design.mediaSide === "left" ? "row-reverse" : "row" }}>{details}{media}</div>
-        <div style={{ marginTop: 10, fontSize: 6.5, lineHeight: 1.3, overflow: "hidden", flex: 1 }}>
-          <div style={{ fontWeight: 900, fontSize: 10, textDecoration: "underline", marginBottom: 3 }}>DECLARATION:</div>
-          <ol style={{ margin: 0, paddingLeft: 12 }}>{lines(design.declaration || declaration).map((l, i) => <li key={i}>{l}</li>)}</ol>
-          {note && <div style={{ textAlign: "center", fontSize: 5, marginTop: 4, textTransform: "uppercase" }}>{note}</div>}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 const readDimensions = (file) =>
   new Promise((resolve, reject) => {
@@ -106,6 +44,7 @@ function CategoryDesign({ kind, categories }) {
   const input = useRef(null);
 
   useEffect(() => () => art?.url && URL.revokeObjectURL(art.url), [art]);
+  useEffect(() => { setArt(null); setDesignDraft(null); setDeclDraft(null); setProblem(""); }, [kind.key]);
 
   const passes = config.data?.config?.passes || {};
   const design = designDraft || { ...defaultDesign(kind), ...(passes.design?.[kind.key] || {}) };
@@ -146,16 +85,7 @@ function CategoryDesign({ kind, categories }) {
   };
 
   const saveDesign = async () => {
-    const clean = {
-      title: String(design.title || "").trim().slice(0, 60) || defaultDesign(kind).title,
-      textColor: /^#[0-9a-f]{6}$/i.test(design.textColor) ? design.textColor : "#111111",
-      topSpace: clamp(design.topSpace, 0, 40, 16),
-      photoSize: clamp(design.photoSize, 20, 45, 32),
-      qrSize: clamp(design.qrSize, 24, 45, 32),
-      mediaSide: SIDES.includes(design.mediaSide) ? design.mediaSide : "right",
-      qrFirst: Boolean(design.qrFirst),
-      declaration: String(design.declaration || "").trim(),
-    };
+    const clean = cleanDesign(design, kind);
     const value = { ...passes, design: { ...(passes.design || {}), [kind.key]: clean } };
     const ok = await run(() => api.put("app-config/passes", { value }), `${kind.name}: design saved, live in the app now`);
     if (ok) { setDesignDraft(null); config.reload(); }
@@ -170,26 +100,45 @@ function CategoryDesign({ kind, categories }) {
   const live = current.data;
   const artwork = art?.url || live?.image_url;
   const landscape = art && art.height < art.width;
+  const geometry = passGeometry(design);
+  const reference = `${import.meta.env.BASE_URL}pass-references/${kind.key.startsWith("day-") ? "visitor" : "special"}.jpg`;
+  const changeKind = (key) => {
+    if ((art || designDraft || declDraft) && !confirmAction("Discard the unsaved background, design and declaration changes?")) return;
+    navigate(`/passes/design/${key}`);
+  };
 
   return (
     <Page
       title="Pass designs"
       subtitle="Each pass category has its own background (logo and colours) and its own heading. The app draws the attendee's details, photo, QR and the declaration on top. Changes need no app release."
     >
-      <Tabs tabs={categories.map((c) => ({ value: c.key, label: c.name }))} value={kind.key} onChange={(k) => navigate(`/passes/design/${k}`)} />
+      <Tabs tabs={categories.map((c) => ({ value: c.key, label: c.name }))} value={kind.key} onChange={changeKind} />
+      <div className="notice notice-info">
+        <strong>Controls supported by the current app</strong>
+        <p>Background, heading, text colour, logo space, photo/QR sizes, left/right placement, photo/QR order and declaration text can be published here without an app release.</p>
+        <p>Individual field positions, fonts, labels, visibility and free QR coordinates are fixed in the attendee app. The reference's square photo and field omissions also need renderer support. Those settings cannot take effect through admin-only changes.</p>
+      </div>
       <div className="grid-2">
         <Card title={`Preview: ${kind.name} pass`}>
           <Loading state={config}>
+            <Loading state={current}>
             <div className="pass-preview-wrap">
               <PassPreview artwork={artwork} design={design} declaration={decl.declaration} note={decl.declarationNote} kind={kind} />
               <div className="stack">
                 {art ? <span className="notice notice-info">Previewing the new background (not published yet).</span>
                   : live ? <span className="muted small">{`Background version ${live.version?.slice(0, 8)}`}</span>
                   : <span className="muted small">No background yet. The app shows a plain colour until one is uploaded.</span>}
-                <span className="muted small">Sample attendee. Text is drawn by the app; keep it out of the artwork.</span>
+                <span className="muted small">Sample attendee and illustrative QR, not valid for entry. Preview follows the current app's spacing and media scaling; font rendering may vary by device. The moving watermark is omitted.</span>
+                <span className="muted small">Effective photo width: {(geometry.photoW / geometry.w * 100).toFixed(1)}% · QR width: {(geometry.qrW / geometry.w * 100).toFixed(1)}%. The app shrinks both when needed to leave room for the declaration.</span>
               </div>
             </div>
+            </Loading>
           </Loading>
+          <details className="pass-reference">
+            <summary>Compare with your supplied designs</summary>
+            <a href={reference} target="_blank" rel="noreferrer"><img src={reference} alt="User-supplied reference pass designs, including sample text and photo/QR placeholders" /></a>
+            <p className="muted small">Reference only. Upload the original clean artwork for the logo, textures and exact colours. These screenshots contain sample attendee text and grey placeholders and must not be published as a background.</p>
+          </details>
         </Card>
 
         <div className="stack">
@@ -218,9 +167,14 @@ function CategoryDesign({ kind, categories }) {
             )}
           </Card>
 
-          <Card title="Heading and layout" actions={<button className="btn btn-primary" disabled={busy || !designDraft} onClick={saveDesign}>Save design</button>}>
+          <Card title="Heading and layout" actions={<button className="btn btn-primary" disabled={busy || !designDraft || !config.data} onClick={saveDesign}>Save design</button>}>
             <div className="stack">
-              <Field label="Heading on the pass"><input value={design.title} maxLength={60} onChange={(e) => setDesign("title", e.target.value)} /></Field>
+              <button className="btn" disabled={busy || !config.data} onClick={() => {
+                if (designDraft && !confirmAction("Replace this unsaved design with the reference settings?")) return;
+                setDesignDraft({ ...design, ...referenceDesign(kind) });
+              }}>Apply reference text and layout preset</button>
+              <span className="muted small">Sets the heading and declaration from the reference, with right-hand photo/QR and 24% logo space and media sizes. Review the preview, upload clean artwork, then save. Fixed app geometry limits an exact match.</span>
+              <Field label="Heading on the pass" hint="Line breaks are supported. The app scales the heading into a fixed-height row."><textarea rows={2} value={design.title} maxLength={60} onChange={(e) => setDesign("title", e.target.value)} /></Field>
               <label className="row">Text colour <input type="color" value={design.textColor} onChange={(e) => setDesign("textColor", e.target.value)} /> <code>{design.textColor}</code></label>
               <label className="stack"><span>Space for the logo at the top: <strong>{design.topSpace}%</strong> of the height</span>
                 <input type="range" min="0" max="40" value={design.topSpace} onChange={(e) => setDesign("topSpace", Number(e.target.value))} /></label>
@@ -231,8 +185,8 @@ function CategoryDesign({ kind, categories }) {
               <label className="row">Photo and QR on the
                 <select value={design.mediaSide} onChange={(e) => setDesign("mediaSide", e.target.value)}>{SIDES.map((s) => <option key={s}>{s}</option>)}</select></label>
               <label className="row"><input type="checkbox" checked={design.qrFirst} onChange={(e) => setDesign("qrFirst", e.target.checked)} /> QR above the photo</label>
-              <Field label="Declaration for this category only" hint="Leave empty to use the common declaration below. One point per line.">
-                <textarea rows={3} value={design.declaration} onChange={(e) => setDesign("declaration", e.target.value)} />
+              <Field label="Declaration for this kind only" hint="Leave empty to use the common declaration below. One point per line.">
+                <textarea rows={5} maxLength={3000} value={design.declaration} onChange={(e) => setDesign("declaration", e.target.value)} />
               </Field>
               {designDraft && <button className="btn" onClick={() => setDesignDraft(null)}>Discard changes</button>}
             </div>
@@ -240,7 +194,7 @@ function CategoryDesign({ kind, categories }) {
         </div>
       </div>
 
-      <Card title="Common declaration (every pass)" actions={<button className="btn btn-primary" disabled={busy || !declDraft} onClick={saveDeclaration}>Save declaration</button>}>
+      <Card title="Common declaration (every pass)" actions={<button className="btn btn-primary" disabled={busy || !declDraft || !config.data} onClick={saveDeclaration}>Save declaration</button>}>
         <Field label="Declaration points" full hint="One point per line, numbered on the pass.">
           <textarea rows={6} maxLength={3000} value={decl.declaration} onChange={(e) => setDeclDraft({ ...decl, declaration: e.target.value })} />
         </Field>

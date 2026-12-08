@@ -178,6 +178,7 @@ td .row { flex-wrap: nowrap; }
 @font-face { font-family: PassDisplay; src: url('./assets/Antonio.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
 @font-face { font-family: PassPoppins; src: url('./assets/Poppins-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
 @font-face { font-family: PassPoppins; src: url('./assets/Poppins-Bold.ttf') format('truetype'); font-weight: 600 900; font-display: swap; }
+@font-face { font-family: PassSerif; src: url('./assets/InstrumentSerif-Italic.ttf') format('truetype'); font-style: italic; font-display: swap; }
 .pass-reference { margin-top: 18px; }
 .pass-reference summary { cursor: pointer; }
 .pass-reference img { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 6px; }

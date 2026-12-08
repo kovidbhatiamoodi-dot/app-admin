@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react';
-import { PREVIEW_ASPECT, PREVIEW_FONTS, previewDraftKey, referencePreviewLayout, restorePreviewLayout, updatePreviewElement } from './passPreviewLayout.js';
-import { Card, Field, confirmAction } from './ui.jsx';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { PREVIEW_ASPECT, PREVIEW_FONTS, previewDraftKey, publishLayoutErrors, referencePreviewLayout, restorePreviewLayout, updatePreviewElement } from './passPreviewLayout.js';
+import { Card, Field, confirmAction, useAction } from './ui.jsx';
+import { api } from './api.js';
 
 const W = 1000;
 const H = W * PREVIEW_ASPECT;
@@ -12,8 +13,8 @@ function ElementContent({ element }) {
     {QR.slice(0, 81).split('').map((cell, i) => <i key={i} style={{ background: cell === '1' ? '#111' : '#fff' }} />)}
   </div>;
   const valueStyle = { fontSize: element.fontSize * 10, lineHeight: element.lineHeight, fontWeight: element.bold ? 700 : 400,
-    fontFamily: PREVIEW_FONTS[element.font], whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: element.color, textAlign: element.align };
-  const label = element.label && <div style={{ fontFamily: 'PassPoppins, sans-serif', fontSize: element.labelSize * 10, fontWeight: 700, lineHeight: 1.1, marginBottom: element.type === 'declaration' ? 10 : 0 }}>{element.label}</div>;
+    fontFamily: PREVIEW_FONTS[element.font], fontStyle: element.font === 'serif' ? 'italic' : 'normal', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', color: element.color, textAlign: element.align };
+  const label = element.label && <div style={{ fontFamily: 'PassPoppins, sans-serif', fontStyle: 'normal', fontSize: element.labelSize * 10, fontWeight: 700, lineHeight: 1.1, marginBottom: element.type === 'declaration' ? 10 : 0 }}>{element.label}</div>;
   if (element.type === 'declaration') return <div style={valueStyle}>
     {label}
     <ol style={{ margin: 0, paddingLeft: 21 }}>
@@ -71,7 +72,7 @@ function Numeric({ label, value, onChange, min = 0, max = 100, disabled = false 
     disabled={disabled} onChange={(event) => event.target.value !== '' && onChange(Number(event.target.value))} /></label>;
 }
 
-export default function PassLayoutDesigner({ kind, artwork, onChooseFile, artworkName, problem }) {
+export default function PassLayoutDesigner({ kind, artwork, artworkFile, publishedTemplate, onPublished, onChooseFile, artworkName, problem }) {
   const [layout, setLayout] = useState(() => {
     try { return restorePreviewLayout(JSON.parse(localStorage.getItem(previewDraftKey(kind))), kind); }
     catch { return referencePreviewLayout(kind); }
@@ -81,6 +82,14 @@ export default function PassLayoutDesigner({ kind, artwork, onChooseFile, artwor
   const [showReference, setShowReference] = useState(false);
   const [status, setStatus] = useState('');
   const [overflows, setOverflows] = useState({});
+  const [busy, run] = useAction();
+  const touched = useRef(false);
+  useEffect(() => {
+    if (!publishedTemplate?.layout || touched.current) return;
+    try {
+      if (!localStorage.getItem(previewDraftKey(kind))) setLayout(restorePreviewLayout(publishedTemplate.layout, kind));
+    } catch { setLayout(restorePreviewLayout(publishedTemplate.layout, kind)); }
+  }, [publishedTemplate?.version, kind.key]);
   const stage = useRef(null);
   const [scale, setScale] = useState(.4);
   const overflowHandler = useRef((id, value) => setOverflows((previous) => previous[id] === value ? previous : { ...previous, [id]: value })).current;
@@ -90,27 +99,43 @@ export default function PassLayoutDesigner({ kind, artwork, onChooseFile, artwor
     return () => observer.disconnect();
   }, []);
   const selected = layout.elements.find((element) => element.id === selection) || layout.elements[0];
-  const change = (id, patch) => { setLayout((previous) => updatePreviewElement(previous, id, patch)); setStatus('Unsaved preview changes'); };
+  const change = (id, patch) => { if (busy) return; touched.current = true; setLayout((previous) => updatePreviewElement(previous, id, patch)); setStatus('Unsaved layout changes'); };
   const overflowing = layout.elements.filter((element) => element.visible && overflows[element.id]);
+  const publishErrors = publishLayoutErrors(layout);
+  const publish = async () => {
+    if (overflowing.length || publishErrors.length) return;
+    const form = new FormData();
+    form.append('layout', JSON.stringify(layout));
+    form.append('expectedVersion', publishedTemplate?.version ?? '');
+    if (artworkFile) form.append('artwork', artworkFile, artworkFile.name);
+    const result = await run(() => api.upload(`festival-admin/passes/layout?kind=${encodeURIComponent(kind.key)}`, form), 'Pass layout and background published');
+    if (result) {
+      touched.current = false;
+      try { localStorage.setItem(previewDraftKey(kind), JSON.stringify(layout)); } catch { /* publishing does not depend on browser storage */ }
+      setStatus('Published. Updated apps receive this layout when the pass page opens, refreshes or resumes.');
+      onPublished();
+    }
+  };
   const save = () => {
     try { localStorage.setItem(previewDraftKey(kind), JSON.stringify(layout)); setStatus('Preview layout saved in this browser.'); }
     catch { setStatus('Browser storage is full or unavailable. Download the layout to keep a copy.'); }
   };
   const download = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify({ category: kind.key, previewOnly: true, ...layout }, null, 2)], { type: 'application/json' }));
+    const url = URL.createObjectURL(new Blob([JSON.stringify({ category: kind.key, ...layout }, null, 2)], { type: 'application/json' }));
     const link = document.createElement('a'); link.href = url; link.download = `${kind.key}-preview-layout.json`; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   return <section className="pass-layout-studio" aria-label="Independent pass preview designer">
     <div className="layout-studio-head">
-      <div><h2>Pass layout designer <span className="badge badge-warn">Preview only</span></h2>
+      <div><h2>Pass layout designer <span className={`badge ${publishedTemplate?.layout && !touched.current && !artworkFile ? 'badge-good' : 'badge-warn'}`}>{publishedTemplate?.layout && !touched.current && !artworkFile ? 'Published layout available' : 'Draft layout'}</span></h2>
         <p className="muted">Drag any area or select it to edit. Every position and size is independent.</p></div>
-      <div className="row"><button className="btn" onClick={() => {
-        if (status === 'Unsaved preview changes' && !confirmAction('Replace the unsaved preview layout with the image 3 preset?')) return;
-        setLayout(referencePreviewLayout(kind)); setSelection('declaration'); setStatus('Unsaved preview changes');
-      }}>Match image 3</button><button className="btn btn-primary" onClick={save}>Save preview draft</button></div>
+      <div className="row"><button className="btn" disabled={busy} onClick={() => {
+        if (touched.current && !confirmAction('Replace the unsaved layout with the image 3 preset?')) return;
+        touched.current = true; setLayout(referencePreviewLayout(kind)); setSelection('declaration'); setStatus('Unsaved layout changes');
+      }}>Match image 3</button><button className="btn" onClick={save}>Save preview draft</button>
+        <button className="btn btn-primary" disabled={busy || overflowing.length > 0 || publishErrors.length > 0 || (!artworkFile && !publishedTemplate?.image_url)} onClick={publish}>{busy ? 'Publishing…' : 'Publish layout + background'}</button></div>
     </div>
-    <div className="notice notice-info layout-scope-note">This designer is for preview only. Saving keeps the layout in this browser; it does not publish positions, sizes or text to the attendee app.</div>
+    <div className="notice notice-info layout-scope-note">Publish sends this layout and its background together to the attendee app. Requires app version 1.2.3 or newer; older builds keep their fixed layout. Attendee fields use verified pass details. Photo and QR placeholders are always replaced by the real photo and entry QR.</div>
     <div className="layout-workspace">
       <Card className="layout-canvas-card">
         <div className="layout-canvas-toolbar"><label className="row"><input type="checkbox" checked={guides} onChange={(event) => setGuides(event.target.checked)} /> Show edit guides</label>
@@ -126,9 +151,14 @@ export default function PassLayoutDesigner({ kind, artwork, onChooseFile, artwor
           {showReference && <img className="layout-target" src={`${import.meta.env.BASE_URL}pass-references/target.png`} alt="Image 3 target pass layout" />}
         </div>
         <p className="muted small">Sample attendee. Photo and QR boxes are placeholders. The reference preset uses the heading already printed on your background.</p>
-        <label className="layout-file-picker"><span className="btn">Choose preview background</span><input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => { onChooseFile(event.target.files?.[0]); event.target.value = ''; }} /></label>
+        {publishedTemplate?.layout && <button className="btn" disabled={busy} onClick={() => {
+          if (touched.current && !confirmAction('Discard this draft and load the published layout?')) return;
+          touched.current = false; setLayout(restorePreviewLayout(publishedTemplate.layout, kind)); setStatus('Loaded the published layout.');
+        }}>Load published layout</button>}
+        <label className="layout-file-picker"><span className="btn">Choose preview background</span><input type="file" disabled={busy} accept="image/png,image/jpeg,image/webp" onChange={(event) => { onChooseFile(event.target.files?.[0]); event.target.value = ''; }} /></label>
         {artworkName && <span className="muted small">{artworkName} · preview image stays in this tab</span>}
         {problem && <div className="notice notice-error">{problem}</div>}
+        {publishErrors.length > 0 && <div className="notice notice-error">{publishErrors.join(' ')}</div>}
         {overflowing.length > 0 && <div role="status" className="notice notice-error">Text exceeds its box: {overflowing.map((element) => element.name).join(', ')}. Increase that box's height/width or reduce its text size. Other areas stay in place.</div>}
         {status && <p role="status" className="small">{status}</p>}
       </Card>
@@ -148,7 +178,7 @@ export default function PassLayoutDesigner({ kind, artwork, onChooseFile, artwor
           {selected.type === 'qr' && <label className="row"><input type="checkbox" checked={selected.placeholder} onChange={(event) => change(selected.id, { placeholder: event.target.checked })} /> Show grey placeholder like reference</label>}
         </> : <>
           {['field', 'declaration'].includes(selected.type) && <Field label="Label"><input value={selected.label} maxLength={80} onChange={(event) => change(selected.id, { label: event.target.value })} /></Field>}
-          <Field label={selected.type === 'declaration' ? 'Declaration text (one point per line)' : 'Preview text'}><textarea rows={selected.type === 'declaration' ? 7 : 2} value={selected.text} maxLength={3000} onChange={(event) => change(selected.id, { text: event.target.value })} /></Field>
+          <Field label={selected.type === 'declaration' ? 'Declaration text (one point per line)' : selected.type === 'field' ? 'Sample attendee text (preview only)' : 'Text'}><textarea rows={selected.type === 'declaration' ? 7 : 2} value={selected.text} maxLength={3000} onChange={(event) => change(selected.id, { text: event.target.value })} /></Field>
           <div className="layout-coordinates"><Numeric label="Text size (% of width)" value={selected.fontSize} min={.8} max={14} onChange={(fontSize) => change(selected.id, { fontSize })} />
             {['field', 'declaration'].includes(selected.type) && <Numeric label="Label size (% of width)" value={selected.labelSize} min={.8} max={10} onChange={(labelSize) => change(selected.id, { labelSize })} />}
             <Numeric label="Line spacing" value={selected.lineHeight} min={1} max={2} onChange={(lineHeight) => change(selected.id, { lineHeight })} />

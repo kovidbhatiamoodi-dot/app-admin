@@ -115,12 +115,12 @@ function CategoryDesign({ kind, categories }) {
   return (
     <Page
       title="Pass designs"
-      subtitle="Design a reference-matched preview with independent text, photo, QR and declaration areas. Existing app publishing settings are kept below."
+      subtitle="Design and publish independent text, photo, QR and declaration areas for each pass category. Updated attendee apps use this exact geometry."
     >
       <Tabs tabs={categories.map((c) => ({ value: c.key, label: c.name }))} value={kind.key} onChange={changeKind} />
-      <PassLayoutDesigner key={kind.key} kind={kind} artwork={artwork} onChooseFile={choose} artworkName={art?.file.name} problem={problem} />
+      <PassLayoutDesigner key={kind.key} kind={kind} artwork={artwork} artworkFile={art?.file} publishedTemplate={live} onPublished={() => { setArt(null); current.reload(); }} onChooseFile={choose} artworkName={art?.file.name} problem={problem} />
       <details className="legacy-pass-settings">
-      <summary>Installed app settings — fixed layout and publishing</summary>
+      <summary>Older app builds — fixed layout settings</summary>
       <div className="notice notice-info">
         <strong>Controls supported by the current app</strong>
         <p>Background, heading, text colour, logo space, photo/QR sizes, left/right placement, photo/QR order and declaration text can be published here without an app release.</p>

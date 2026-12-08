@@ -2,9 +2,9 @@
 
 One place to run every part of the Mood Indigo app: events, bookings, passes, community, users and live settings.
 
-### Independent pass preview designer
+### Publishable pass layout designer
 
-**Pass designs** opens a preview-only editor. **Match image 3** places the
+**Pass designs** opens the layout editor. **Match image 3** places the
 attendee fields, square photo/QR placeholders, declaration and footer in
 separate boxes. Drag a box or use its position, width, height, font, text-size,
 colour and visibility controls. Resizing the declaration never moves the other
@@ -17,10 +17,21 @@ beside the canvas. **Save preview draft** stores only the layout in this
 browser, separately for each category. **Download preview layout** exports a
 JSON copy. A newly selected background stays in the current tab.
 
-These preview positions and styles do **not** publish to the attendee app.
-The existing supported app controls and background publishing remain under
-**Installed app settings — fixed layout and publishing**. This keeps the
-attendee renderer unchanged.
+**Publish layout + background** publishes both as one version for the selected
+category, including IAP. Deploy the updated backend and admin panel, then release
+attendee app **1.2.3+22** or newer. Updated apps use the published positions,
+fonts, sizes, colours, visibility, declaration and footer when the pass page
+opens, refreshes or resumes. Future design edits need no app release. Older
+builds retain their fixed layout. Categories without a valid published layout
+also retain the existing renderer.
+
+Attendee identity, photo and QR always come from the verified pass; field text
+in the editor is only a sample. Publishing blocks overflowing sample text,
+hidden photo/QR, a non-square or too-small QR, and boxes overlapping the QR.
+Long real attendee values shrink only within their own field. The declaration
+wraps inside its independent box without shrinking the whole block. If another
+admin publishes first, reload the published layout before publishing again.
+Once a category has a layout, publish background changes through this designer.
 
 ```
 admin-panel/

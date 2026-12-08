@@ -1,8 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PREVIEW_ASPECT, previewArtworkUrl, referencePreviewLayout, restorePreviewLayout, updatePreviewElement } from '../src/passPreviewLayout.js';
+import { PREVIEW_ASPECT, previewArtworkUrl, publishLayoutErrors, referencePreviewLayout, restorePreviewLayout, updatePreviewElement } from '../src/passPreviewLayout.js';
 
 const kind = { key: 'day-2', name: 'Day 2', passType: 'day' };
+
+test('publication refuses QR overlap, hidden required media and a non-square QR', () => {
+  const layout = referencePreviewLayout(kind);
+  assert.deepEqual(publishLayoutErrors(layout), []);
+  assert.ok(publishLayoutErrors(updatePreviewElement(layout, 'declaration', { y: 54 })).length);
+  assert.ok(publishLayoutErrors(updatePreviewElement(layout, 'photo', { visible: false })).length);
+  assert.ok(publishLayoutErrors(updatePreviewElement(layout, 'qr', { square: false, height: 25 })).length);
+});
 
 test('local template URLs work through the dev proxy without rewriting external or production images', () => {
   const local = 'http://192.168.29.14:5058/uploads/pass-templates/pass.webp';

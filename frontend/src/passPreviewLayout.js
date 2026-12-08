@@ -2,7 +2,7 @@ import { referenceDesign } from './passDesign.js';
 
 export const PREVIEW_ASPECT = 1.414;
 export const PREVIEW_DRAFT_VERSION = 1;
-export const PREVIEW_FONTS = { display: 'PassDisplay, sans-serif', sans: 'PassPoppins, sans-serif', serif: 'Georgia, serif' };
+export const PREVIEW_FONTS = { display: 'PassDisplay, sans-serif', sans: 'PassPoppins, sans-serif', serif: 'PassSerif, serif' };
 const number = (value, fallback, min, max) => Number.isFinite(Number(value)) ? Math.min(max, Math.max(min, Number(value))) : fallback;
 const color = (value, fallback) => /^#[a-f0-9]{6}$/i.test(value || '') ? value : fallback;
 const box = (id, type, name, x, y, width, height, extra = {}) => ({
@@ -63,6 +63,17 @@ export function restorePreviewLayout(raw, kind) {
 }
 
 export const previewDraftKey = (kind) => `moodi.pass-preview.v1.${kind.key}`;
+
+export function publishLayoutErrors(layout) {
+  const qr = layout.elements.find((e) => e.id === 'qr');
+  const photo = layout.elements.find((e) => e.id === 'photo');
+  const errors = [];
+  if (!qr?.visible || !photo?.visible) errors.push('Show both the photo and QR on issued passes.');
+  if (layout.elements.some((e) => e.id === 'declaration' && e.visible && !e.text.trim())) errors.push('Enter the declaration text or hide its area.');
+  if (qr && (qr.width < 20 || Math.abs(qr.width - qr.height * PREVIEW_ASPECT) > .05)) errors.push('Keep the QR square and at least 20% of the pass width.');
+  if (qr && layout.elements.some((e) => e.visible && e.id !== 'qr' && e.x < qr.x + qr.width - .01 && e.x + e.width > qr.x + .01 && e.y < qr.y + qr.height - .01 && e.y + e.height > qr.y + .01)) errors.push('Move overlapping areas away from the QR box.');
+  return errors;
+}
 
 // Local templates can retain the previous machine's LAN address. In dev,
 // load only our local template upload path through the same-origin proxy.

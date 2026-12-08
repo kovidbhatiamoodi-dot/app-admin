@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { api } from "../api.js";
 import { Badge, Loading, Page, Pager, Table, Tabs, fmtDate, useAction, useLoad } from "../ui.jsx";
-import { PASS_TYPES } from "../passTypes.js";
+import { PASS_TYPES, PASS_KINDS } from "../passTypes.js";
 
 export default function IssuedPasses({ passType = "day" }) {
   const kind = PASS_TYPES[passType];
   const isStay = passType === "accommodation";
-  const [filters, setFilters] = useState({ status: "", day: "", search: "", page: 1 });
+  const [filters, setFilters] = useState({ status: "", day: "", kind: "", search: "", page: 1 });
   const list = useLoad(() => api.get("festival-admin/passes/issued", { ...filters, passType }), [filters, passType]);
   const [busy, run] = useAction();
   const data = list.data;
@@ -38,9 +38,13 @@ export default function IssuedPasses({ passType = "day" }) {
       />
       <div className="filters">
         <input placeholder="MI number or name" value={filters.search} onChange={(e) => update({ search: e.target.value })} />
-        {!isStay && (
+        <select aria-label="Pass category" value={filters.kind} onChange={(e) => update({ kind: e.target.value, day: "" })}>
+          <option value="">All categories</option>
+          {Object.values(PASS_KINDS).filter((k) => k.passType === passType).map((k) => <option key={k.key} value={k.key}>{k.tab}</option>)}
+        </select>
+        {!isStay && !filters.kind && (
           <select value={filters.day} onChange={(e) => update({ day: e.target.value })}>
-            <option value="">All days</option>
+            <option value="">All validity labels</option>
             {data?.days?.map((d) => <option key={d}>{d}</option>)}
           </select>
         )}
@@ -57,7 +61,7 @@ export default function IssuedPasses({ passType = "day" }) {
               </div>
             ) },
             { label: "MI no.", render: (p) => p.miNo || p.userId?.mi_no || "—" },
-            ...(isStay ? [] : [{ label: "Day", key: "day" }]),
+            ...(isStay ? [] : [{ label: "Validity / category", key: "day" }]),
             { label: "Status", render: (p) => (<div><Badge value={p.status} />{p.revokeReason && <div className="muted small">{p.revokeReason}</div>}</div>) },
             { label: "Verified", render: (p) => fmtDate(p.verifiedAt) },
             { label: "", render: (p) => p.status === "revoked"

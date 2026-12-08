@@ -45,7 +45,7 @@ const NAV = [
   { group: "Passes", items: [
     { to: "/passes/design/day-1", match: "/passes/design/:kind", label: "Pass designs", element: <PassTemplate /> },
     { to: "/passes/upload/day-1", match: "/passes/upload/:kind", label: "Upload passes (CSV)", element: <PassUpload /> },
-    { to: "/passes/day/issued", label: "Issued day passes", element: <IssuedPasses key="day" passType="day" /> },
+    { to: "/passes/day/issued", label: "Issued entry passes", element: <IssuedPasses key="day" passType="day" /> },
     { to: "/passes/accommodation/issued", label: "Issued accommodation passes", element: <IssuedPasses key="stay" passType="accommodation" /> },
     { to: "/rooms", label: "Rooms (CSV)", element: <RoomUpload /> },
     { to: "/passes/opens", label: "Pass page opens", element: <PassOpens /> },

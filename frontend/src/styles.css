@@ -175,6 +175,12 @@ td .row { flex-wrap: nowrap; }
 
 /* Pass template preview: mirrors the app's pass card layers. */
 .pass-preview-wrap { display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+@font-face { font-family: PassDisplay; src: url('./assets/Antonio.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: PassPoppins; src: url('./assets/Poppins-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: PassPoppins; src: url('./assets/Poppins-Bold.ttf') format('truetype'); font-weight: 600 900; font-display: swap; }
+.pass-reference { margin-top: 18px; }
+.pass-reference summary { cursor: pointer; }
+.pass-reference img { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 6px; }
 .pass-preview { position: relative; width: 300px; aspect-ratio: 9 / 14; border-radius: 22px; overflow: hidden; background: #15141b; color: #fff; box-shadow: 0 12px 30px rgb(0 0 0 / .3); flex: none; }
 .pass-preview img.pass-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pass-preview .pass-sample-strip { position: absolute; top: 0; left: 0; right: 0; background: #c6f04a; color: #15141b; font-size: 9px; font-weight: 800; text-align: center; padding: 6px; letter-spacing: .04em; }

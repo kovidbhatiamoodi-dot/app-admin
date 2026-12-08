@@ -1,4 +1,7 @@
 // Only settings consumed by the installed Flutter pass renderer belong here.
+// An invisible, non-whitespace heading suppresses the installed app's fallback
+// title when the artwork already includes its own heading. The title row stays.
+export const ARTWORK_HEADING = '\u2060';
 export const COMMON_DECLARATION = [
   "I will carry a valid government-issued photo ID (Aadhaar/passport) and my college ID at all times while on festival premises.",
   "I confirm that the information provided is accurate. I accept responsibility for any violations arising from incorrect information.",
@@ -47,15 +50,36 @@ export const clamp = (value, min, max, fallback) => {
 };
 
 export function cleanDesign(design, kind) {
+  const title = String(design.title || "").trim().slice(0, 60) || defaultDesign(kind).title;
   return {
     ...design,
-    title: String(design.title || "").trim().slice(0, 60) || defaultDesign(kind).title,
+    title: design.headingInArtwork ? ARTWORK_HEADING : title,
+    headingInArtwork: Boolean(design.headingInArtwork),
+    headingText: title,
     textColor: /^#[0-9a-f]{6}$/i.test(design.textColor) ? design.textColor : "#111111",
     topSpace: clamp(design.topSpace, 0, 40, 16),
     photoSize: clamp(design.photoSize, 20, 45, 32), qrSize: clamp(design.qrSize, 24, 45, 32),
     mediaSide: design.mediaSide === "left" ? "left" : "right", qrFirst: Boolean(design.qrFirst),
     declaration: String(design.declaration || "").trim().slice(0, 3000),
   };
+}
+
+export function editableDesign(stored, kind) {
+  const design = { ...defaultDesign(kind), ...stored };
+  const headingInArtwork = design.headingInArtwork === true || design.title === ARTWORK_HEADING;
+  return { ...design, headingInArtwork,
+    title: headingInArtwork ? design.headingText || defaultDesign(kind).title : design.title };
+}
+
+// Keep declaration text intact and use only layout controls the installed app
+// supports. If even zero logo space cannot fit it, the preview keeps warning.
+export function readablePassDesign(design, naturalHeight, minScale = .8) {
+  const candidate = { ...design, photoSize: Math.min(design.photoSize, 24), qrSize: 24 };
+  for (let topSpace = Math.min(24, Math.floor(design.topSpace)); topSpace >= 0; topSpace--) {
+    candidate.topSpace = topSpace;
+    if (passGeometry(candidate).declarationHeight >= naturalHeight * minScale) return { ...candidate };
+  }
+  return { ...candidate, topSpace: 0 };
 }
 
 // Mirrors festival_pass_card.dart, including its automatic media shrink.
@@ -75,9 +99,13 @@ export function passGeometry(design, w = 300) {
   const columnW = Math.max(photoW, qrW);
   const columnX = design.mediaSide === "left" ? .06 * w : .94 * w - columnW;
   const qrTop = design.qrFirst ? rowTop : rowTop + photoH + .03 * w;
+  const fieldHeight = (size) => .032 * w * 1.1 + size * w * 1.05 + .025 * w;
+  const detailsH = 2 * fieldHeight(.075) + 2 * fieldHeight(.05) + fieldHeight(.04);
+  const mediaBottom = rowTop + photoH + .03 * w + qrW;
+  const declarationTop = Math.max(rowTop + detailsH, mediaBottom) + .03 * w;
   return { w, h, rowTop, photoW, photoH, qrW, columnW, columnX, qrTop,
     photoTop: design.qrFirst ? rowTop + qrW + .03 * w : rowTop,
-    mediaBottom: rowTop + photoH + .03 * w + qrW,
+    mediaBottom, declarationTop, declarationHeight: Math.max(0, h - .06 * w - declarationTop),
     detailsX: design.mediaSide === "left" ? .06 * w + columnW + .04 * w : .06 * w,
     detailsW: .88 * w - columnW - .04 * w,
   };

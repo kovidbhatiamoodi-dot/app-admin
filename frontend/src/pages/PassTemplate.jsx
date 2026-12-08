@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { Card, Field, Loading, Page, Tabs, confirmAction, useAction, useLoad } from "../ui.jsx";
 import { useCategories } from "../passCategories.js";
 import PassPreview from "../PassPreview.jsx";
-import { cleanDesign, defaultDesign, passGeometry, referenceDesign } from "../passDesign.js";
+import { cleanDesign, editableDesign, passGeometry, readablePassDesign, referenceDesign } from "../passDesign.js";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const TYPES = ["image/png", "image/jpeg", "image/webp"];
@@ -41,13 +41,16 @@ function CategoryDesign({ kind, categories }) {
   const [problem, setProblem] = useState("");
   const [drag, setDrag] = useState(false);
   const [busy, run] = useAction();
+  const [declarationMeasure, setDeclarationMeasure] = useState(null);
+  const measureDeclaration = useCallback((next) => setDeclarationMeasure((previous) =>
+    previous?.scale === next.scale && previous?.naturalHeight === next.naturalHeight && previous?.availableHeight === next.availableHeight ? previous : next), []);
   const input = useRef(null);
 
   useEffect(() => () => art?.url && URL.revokeObjectURL(art.url), [art]);
   useEffect(() => { setArt(null); setDesignDraft(null); setDeclDraft(null); setProblem(""); }, [kind.key]);
 
   const passes = config.data?.config?.passes || {};
-  const design = designDraft || { ...defaultDesign(kind), ...(passes.design?.[kind.key] || {}) };
+  const design = designDraft || editableDesign(passes.design?.[kind.key], kind);
   const decl = declDraft || { declaration: passes.declaration || "", declarationNote: passes.declarationNote || "" };
   const setDesign = (key, value) => setDesignDraft({ ...design, [key]: value });
 
@@ -116,20 +119,27 @@ function CategoryDesign({ kind, categories }) {
       <div className="notice notice-info">
         <strong>Controls supported by the current app</strong>
         <p>Background, heading, text colour, logo space, photo/QR sizes, left/right placement, photo/QR order and declaration text can be published here without an app release.</p>
-        <p>Individual field positions, fonts, labels, visibility and free QR coordinates are fixed in the attendee app. The reference's square photo and field omissions also need renderer support. Those settings cannot take effect through admin-only changes.</p>
+        <p>Individual attendee field positions, fonts, labels, visibility and free QR coordinates are fixed in the attendee app. The reference's square photo and field omissions also need renderer support. Those settings cannot take effect through admin-only changes.</p>
       </div>
       <div className="grid-2">
         <Card title={`Preview: ${kind.name} pass`}>
           <Loading state={config}>
             <Loading state={current}>
             <div className="pass-preview-wrap">
-              <PassPreview artwork={artwork} design={design} declaration={decl.declaration} note={decl.declarationNote} kind={kind} />
+              <PassPreview artwork={artwork} design={design} declaration={decl.declaration} note={decl.declarationNote} kind={kind} onDeclarationMeasure={measureDeclaration} />
               <div className="stack">
                 {art ? <span className="notice notice-info">Previewing the new background (not published yet).</span>
                   : live ? <span className="muted small">{`Background version ${live.version?.slice(0, 8)}`}</span>
                   : <span className="muted small">No background yet. The app shows a plain colour until one is uploaded.</span>}
                 <span className="muted small">Sample attendee and illustrative QR, not valid for entry. Preview follows the current app's spacing and media scaling; font rendering may vary by device. The moving watermark is omitted.</span>
                 <span className="muted small">Effective photo width: {(geometry.photoW / geometry.w * 100).toFixed(1)}% · QR width: {(geometry.qrW / geometry.w * 100).toFixed(1)}%. The app shrinks both when needed to leave room for the declaration.</span>
+                {declarationMeasure && <span className="muted small">Declaration size: {Math.round(declarationMeasure.scale * 100)}% · {(7.8 * declarationMeasure.scale).toFixed(1)} px text in this 300 px preview.</span>}
+                {declarationMeasure?.scale < .75 && <div role="status" className="notice notice-error">
+                  <strong>The declaration is too small to read.</strong>
+                  <p>The details and media leave only {Math.round(declarationMeasure.availableHeight)} px for it. Move them upward or reduce photo/QR sizes.</p>
+                  <button className="btn" disabled={busy} onClick={() => setDesignDraft(readablePassDesign(design, declarationMeasure.naturalHeight))}>Fix declaration spacing</button>
+                  <p className="small">Keeps all declaration text. Check the preview against your background before saving; reducing top space can overlap a printed heading. Very long declarations may still need shorter wording.</p>
+                </div>}
               </div>
             </div>
             </Loading>
@@ -137,7 +147,7 @@ function CategoryDesign({ kind, categories }) {
           <details className="pass-reference">
             <summary>Compare with your supplied designs</summary>
             <a href={reference} target="_blank" rel="noreferrer"><img src={reference} alt="User-supplied reference pass designs, including sample text and photo/QR placeholders" /></a>
-            <p className="muted small">Reference only. Upload the original clean artwork for the logo, textures and exact colours. These screenshots contain sample attendee text and grey placeholders and must not be published as a background.</p>
+            <p className="muted small">Reference only. Upload the original clean artwork for the logo, textures and exact colours. If it already contains the heading, enable “Heading is printed on the background.” These screenshots contain sample attendee text and grey placeholders and must not be published as a background.</p>
           </details>
         </Card>
 
@@ -174,7 +184,9 @@ function CategoryDesign({ kind, categories }) {
                 setDesignDraft({ ...design, ...referenceDesign(kind) });
               }}>Apply reference text and layout preset</button>
               <span className="muted small">Sets the heading and declaration from the reference, with right-hand photo/QR and 24% logo space and media sizes. Review the preview, upload clean artwork, then save. Fixed app geometry limits an exact match.</span>
-              <Field label="Heading on the pass" hint="Line breaks are supported. The app scales the heading into a fixed-height row."><textarea rows={2} value={design.title} maxLength={60} onChange={(e) => setDesign("title", e.target.value)} /></Field>
+              <label className="row"><input type="checkbox" checked={Boolean(design.headingInArtwork)} onChange={(e) => setDesign("headingInArtwork", e.target.checked)} /> Heading is printed on the background</label>
+              <span className="muted small">Prevents a second heading being drawn on top of the artwork. The current app keeps its title row spacing.</span>
+              <Field label="Heading on the pass" hint="Line breaks are supported. The app scales the heading into a fixed-height row."><textarea rows={2} disabled={design.headingInArtwork} value={design.title} maxLength={60} onChange={(e) => setDesign("title", e.target.value)} /></Field>
               <label className="row">Text colour <input type="color" value={design.textColor} onChange={(e) => setDesign("textColor", e.target.value)} /> <code>{design.textColor}</code></label>
               <label className="stack"><span>Space for the logo at the top: <strong>{design.topSpace}%</strong> of the height</span>
                 <input type="range" min="0" max="40" value={design.topSpace} onChange={(e) => setDesign("topSpace", Number(e.target.value))} /></label>

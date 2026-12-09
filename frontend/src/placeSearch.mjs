@@ -37,7 +37,8 @@ export function createPlaceSearch(places) {
     const name = normalizePlaceQuery(place.name);
     const words = name.split(" ");
     const acronym = words.filter((word) => !ignoredWords.has(word)).map((word) => word[0]).join("");
-    const aliases = [normalizePlaceQuery(place.short || ""), acronym].filter(Boolean);
+    const aliases = [normalizePlaceQuery(place.short || ""), acronym,
+      ...(place.aliases || []).map(normalizePlaceQuery)].filter(Boolean);
     if (/\bsac\b/.test(name)) aliases.push(name.replace(/\bsac\b/, "student activity centre"),
       name.replace(/\bsac\b/, "student activity center"));
     return { place, name, aliases, words: [...new Set([name, ...aliases].flatMap((alias) => alias.split(" ")))],

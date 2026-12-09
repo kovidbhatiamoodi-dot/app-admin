@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { api } from "../api.js";
 import MapLocationFields from "../MapLocationFields.jsx";
+import { venuesFromEvents } from "../savedVenues.mjs";
 import {
   Badge, Card, Field, Loading, Modal, Page, Pager, Table,
   confirmAction, fmtDate, fromLocalInput, toLocalInput, useAction, useLoad,
@@ -12,6 +13,10 @@ const CATEGORIES = ["music", "concert", "comedy", "dance", "art", "talk", "other
 const STATUSES = ["upcoming", "booking_open", "booking_closed", "housefull", "completed"];
 // IIT Bombay campus centre, used as the default pin for new events.
 const CAMPUS = { lat: 19.1334, lng: 72.9133 };
+// Event posters: what the backend's upload-image accepts (sharp re-encodes
+// them as a 1600px JPEG on Cloudinary).
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const GUIDELINES_EXAMPLE = ["Reach the venue 15 minutes early", "Carry your college ID", "Entry from Gate 2"].join("\n");
 
 const blank = () => ({
@@ -124,6 +129,35 @@ export default function Events() {
 function EventForm({ event, categories = CATEGORIES, onClose, onSaved }) {
   const [form, setForm] = useState(() => (event ? fromEvent(event) : blank()));
   const [busy, run] = useAction();
+  // Every event's venue, so a venue used before is picked, not re-entered.
+  const allEvents = useLoad(() => api.get("festival-admin/events", { limit: 500 }));
+  const savedVenues = useMemo(() => venuesFromEvents(allEvents.data?.events, CAMPUS), [allEvents.data]);
+  const fileInput = useRef(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+
+  // Uploads at once and puts the returned Cloudinary link on the form; the
+  // event itself only changes on Save, so a wrong pick is just replaced.
+  const uploadImage = async (file) => {
+    if (!file) return;
+    if (!IMAGE_TYPES.includes(file.type)) return setUploadError("Choose a JPG, PNG or WebP image.");
+    if (file.size > MAX_IMAGE_BYTES) return setUploadError("That image is over 5 MB. Choose a smaller one.");
+    setUploadError("");
+    setUploading(true);
+    try {
+      const data = new FormData();
+      data.append("image", file, file.name);
+      data.append("folder", "events");
+      const result = await api.upload("festival-admin/upload-image", data);
+      const url = result?.data?.url;
+      if (!url) throw new Error("The server did not return an image link.");
+      setForm((current) => ({ ...current, imageUrl: url }));
+    } catch (error) {
+      setUploadError(error.message || "Could not upload that image.");
+    } finally {
+      setUploading(false);
+    }
+  };
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
 
   const save = async (e) => {
@@ -168,14 +202,30 @@ function EventForm({ event, categories = CATEGORIES, onClose, onSaved }) {
         <Field label="Booking closes" hint="Blank = when the event starts"><input type="datetime-local" value={form.bookingCloseTime} onChange={set("bookingCloseTime")} /></Field>
         <Field label="Capacity" hint={event ? "Can't go below seats already booked." : undefined}><input type="number" min="1" value={form.capacity} onChange={set("capacity")} required /></Field>
         <Field label="Booking radius (metres)" hint="Students must be this close to the venue to book."><input type="number" min="0" value={form.geofenceRadius} onChange={set("geofenceRadius")} /></Field>
-        <MapLocationFields value={form} setValue={setForm} venueField="venue" />
-        <Field label="Image URL" full hint="HTTPS image (Cloudinary). Leave blank for the default artwork.">
-          <input type="url" value={form.imageUrl} onChange={set("imageUrl")} placeholder="https://res.cloudinary.com/…" />
-        </Field>
-        {form.imageUrl && <img src={form.imageUrl} alt="" style={{ maxHeight: 140, borderRadius: 8 }} className="field-full" />}
+        <MapLocationFields value={form} setValue={setForm} venueField="venue" savedVenues={savedVenues} />
+        <div className="field field-full">
+          <span className="field-label">Event image</span>
+          <div className="row">
+            <input ref={fileInput} type="file" accept={IMAGE_TYPES.join(",")} hidden
+              onChange={(e) => { uploadImage(e.target.files?.[0]); e.target.value = ""; }} />
+            <button type="button" className="btn" disabled={uploading} onClick={() => fileInput.current?.click()}>
+              {uploading ? "Uploading…" : form.imageUrl ? "Replace image" : "Upload image"}
+            </button>
+            {form.imageUrl && !uploading && (
+              <button type="button" className="btn btn-small" onClick={() => setForm((current) => ({ ...current, imageUrl: "" }))}>Remove image</button>
+            )}
+          </div>
+          {uploadError && <div className="notice notice-error">{uploadError}</div>}
+          <span className="field-hint">JPG, PNG or WebP up to 5 MB, uploaded and resized for you. No image = the default artwork.</span>
+          {form.imageUrl && <img src={form.imageUrl} alt="" style={{ maxHeight: 140, maxWidth: "100%", borderRadius: 8, alignSelf: "flex-start" }} />}
+          <details>
+            <summary className="muted small">Or paste an image link</summary>
+            <input type="url" value={form.imageUrl} onChange={set("imageUrl")} placeholder="https://res.cloudinary.com/…" />
+          </details>
+        </div>
         <div className="form-actions">
           <button type="button" className="btn" onClick={onClose}>Cancel</button>
-          <button className="btn btn-primary" disabled={busy}>{busy ? "Saving…" : "Save"}</button>
+          <button className="btn btn-primary" disabled={busy || uploading}>{busy ? "Saving…" : uploading ? "Uploading image…" : "Save"}</button>
         </div>
       </form>
     </Modal>

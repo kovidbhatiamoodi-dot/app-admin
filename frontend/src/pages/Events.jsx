@@ -43,8 +43,9 @@ const toPayload = (f, editing) => ({
   category: f.category,
   venue: f.venue.trim(),
   coords: { lat: Number(f.lat), lng: Number(f.lng) },
-  startTime: fromLocalInput(f.startTime),
-  endTime: fromLocalInput(f.endTime),
+  // Blank = time TBA (null clears a time that was set).
+  startTime: fromLocalInput(f.startTime) ?? (editing ? null : undefined),
+  endTime: fromLocalInput(f.endTime) ?? (editing ? null : undefined),
   capacity: Number(f.capacity),
   geofenceRadius: f.geofenceRadius === "" ? undefined : Number(f.geofenceRadius),
   bookingOpenTime: fromLocalInput(f.bookingOpenTime),
@@ -97,7 +98,9 @@ export default function Events() {
           empty="No events match."
           columns={[
             { label: "Event", render: (e) => (<div><strong>{e.name}</strong><div className="muted small">{e.venue} · {e.category}</div></div>) },
-            { label: "Starts", render: (e) => fmtDate(e.startTime) },
+            { label: "Starts", render: (e) => (e.startTime && e.endTime)
+              ? fmtDate(e.startTime)
+              : <div><Badge value="time TBA" tone="warn" /><div className="muted small">Hidden in app</div></div> },
             { label: "Status", render: (e) => <Badge value={e.status} /> },
             { label: "Home", render: (e) => (e.featured || e.popular || e.forYou)
               ? <div className="row">{e.featured && <Badge value="carousel" tone="good" />}{e.popular && <Badge value="popular" tone="good" />}{e.forYou && <Badge value="for you" tone="good" />}</div>
@@ -196,8 +199,13 @@ function EventForm({ event, categories = CATEGORIES, onClose, onSaved }) {
             <select value={form.status} onChange={set("status")}>{STATUSES.map((s) => <option key={s} value={s}>{s.replace("_", " ")}</option>)}</select>
           </Field>
         )}
-        <Field label="Starts"><input type="datetime-local" value={form.startTime} onChange={set("startTime")} required /></Field>
-        <Field label="Ends"><input type="datetime-local" value={form.endTime} onChange={set("endTime")} required /></Field>
+        <Field label="Starts" hint="Optional. Blank = time TBA"><input type="datetime-local" value={form.startTime} onChange={set("startTime")} required={Boolean(form.endTime)} /></Field>
+        <Field label="Ends" hint="Optional. Set both or neither"><input type="datetime-local" value={form.endTime} onChange={set("endTime")} required={Boolean(form.startTime)} /></Field>
+        {!form.startTime && !form.endTime && (
+          <p className="notice field-full" style={{ margin: 0 }}>
+            Time TBA: the event is saved but stays hidden in the app (no listing, map pin or booking) until you set a start and end time.
+          </p>
+        )}
         <Field label="Booking opens" hint="Blank = now"><input type="datetime-local" value={form.bookingOpenTime} onChange={set("bookingOpenTime")} /></Field>
         <Field label="Booking closes" hint="Blank = when the event starts"><input type="datetime-local" value={form.bookingCloseTime} onChange={set("bookingCloseTime")} /></Field>
         <Field label="Capacity" hint={event ? "Can't go below seats already booked." : undefined}><input type="number" min="1" value={form.capacity} onChange={set("capacity")} required /></Field>

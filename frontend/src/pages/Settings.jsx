@@ -10,6 +10,12 @@ const LABELS = {
   "app.maintenance.title": "Maintenance title",
   "app.maintenance.message": "Maintenance message",
   "app.supportEmail": "Support email",
+  "update.android.minVersion": "Android minimum version (e.g. 1.2.5; empty = no check)",
+  "update.android.storeUrl": "Android Play Store link",
+  "update.ios.minVersion": "iOS minimum version (e.g. 1.2.5; empty = no check)",
+  "update.ios.storeUrl": "iOS App Store link",
+  "update.title": "Update page title",
+  "update.message": "Update page message",
   "features.booking": "Event booking (event tickets, QR tickets, waitlist, My bookings) — off hides it in the app",
   "features.registration": "New sign-ups",
   "features.placeSuggestions": "Place suggestions",
@@ -122,6 +128,12 @@ function GroupCard({ group, value, defaults, onSaved }) {
   const save = async () => {
     if (group.key === "app" && draft?.maintenance?.blockApi && !value?.maintenance?.blockApi) {
       if (!confirmAction("Blocking the app stops every student (and App Review) from using it until you turn it off. Continue?")) return;
+    }
+    if (group.key === "update") {
+      const raised = ["android", "ios"].filter((p) => (draft?.[p]?.minVersion || "") !== (value?.[p]?.minVersion || "") && draft?.[p]?.minVersion);
+      if (raised.length && !confirmAction(
+        `${raised.map((p) => `${p === "ios" ? "iOS" : "Android"} ${draft[p].minVersion}`).join(" and ")}: every app older than this will be blocked until it updates. Is this version already LIVE on the store?`,
+      )) return;
     }
     const ok = await run(() => api.put(`app-config/${group.key}`, { value: draft }), `${group.label} saved — live in the app now`);
     if (ok) onSaved();

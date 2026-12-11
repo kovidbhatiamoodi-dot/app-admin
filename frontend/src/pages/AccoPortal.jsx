@@ -4,7 +4,7 @@ import { accoInviteesFromCsv } from "../csv.js";
 import { Badge, Card, Field, Loading, Modal, Page, Pager, Table, Tabs, confirmAction, fmtDate, useAction, useLoad, useToast } from "../ui.jsx";
 
 const BATCH = 100; // the backend takes up to 100 rows per request
-const PORTAL_URL = "https://appbackend26.moodi.org/acco/";
+const PORTAL_URL = "https://accomodationverificaion.moodi.org/";
 const BASE = "festival-admin/passes/acco-portal";
 const EXAMPLE = "email,mi_no,full_name,gender,phone,college\nasha@example.com,MI-ASH-1234,Asha Rao,Female,9876543210,IIT Delhi";
 

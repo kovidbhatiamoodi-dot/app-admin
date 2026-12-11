@@ -82,3 +82,25 @@ export function roomsFromCsv(text) {
     data: Object.fromEntries(Object.keys(idx).filter((k) => idx[k] >= 0).map((k) => [k, (r[idx[k]] || "").trim()])),
   }));
 }
+
+// Internal accommodation list for the acco portal: email (required) plus
+// optional MI number, name, gender, phone and college.
+export function accoInviteesFromCsv(text) {
+  const rows = parseCsv(text.replace(/^\uFEFF/, ""));
+  if (rows.length < 2) throw new Error("Add a header row and at least one person.");
+  const header = rows[0].map((h) => h.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""));
+  const col = (...names) => header.findIndex((h) => names.includes(h));
+  const idx = {
+    email: col("email", "email_id", "e_mail", "mail", "email_address"),
+    mi_no: col("mi_no", "mi_number", "mi", "mino", "mi_id"),
+    full_name: col("full_name", "name", "attendee", "attendee_name"),
+    gender: col("gender", "sex"),
+    phone: col("phone", "phone_no", "phone_number", "mobile", "mobile_no", "contact"),
+    college: col("college", "college_name", "institute", "institution"),
+  };
+  if (idx.email < 0) throw new Error(`Missing column: email. Found: ${rows[0].join(", ")}.`);
+  return rows.slice(1).map((r, n) => ({
+    line: n + 2,
+    data: Object.fromEntries(Object.entries(idx).filter(([, i]) => i >= 0).map(([k, i]) => [k, (r[i] || "").trim()])),
+  }));
+}

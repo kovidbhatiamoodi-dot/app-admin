@@ -16,6 +16,7 @@ import PassCategories from "./pages/PassCategories.jsx";
 import PassTemplate from "./pages/PassTemplate.jsx";
 import PassUpload from "./pages/PassUpload.jsx";
 import RoomUpload from "./pages/RoomUpload.jsx";
+import AccoPortal from "./pages/AccoPortal.jsx";
 import FestivalContent from "./pages/FestivalContent.jsx";
 import MapGroups from "./pages/MapGroups.jsx";
 import PassOpens from "./pages/PassOpens.jsx";
@@ -49,6 +50,7 @@ const NAV = [
     { to: "/passes/upload", match: "/passes/upload/:kind?", label: "Upload passes (CSV)", element: <PassUpload /> },
     { to: "/passes/issued", match: "/passes/issued/:kind?", label: "Issued passes", element: <IssuedPasses /> },
     { to: "/rooms", label: "Rooms (CSV)", element: <RoomUpload /> },
+    { to: "/passes/acco-portal", label: "Internal acco portal", element: <AccoPortal /> },
     { to: "/passes/opens", label: "Pass page opens", element: <PassOpens /> },
   ] },
   { group: "Community", items: [

@@ -8,6 +8,9 @@
 // host), build with VITE_ADMIN_API_URL=https://appbackend26.moodi.org/admin-panel/api.
 const API = (import.meta.env.VITE_ADMIN_API_URL || `${import.meta.env.BASE_URL}api`).replace(/\/+$/, "");
 
+// Absolute URL of an admin API GET (for <img src>, links).
+export const appApiUrl = (path) => `${API}/app/${path}`;
+
 let csrfToken = null;
 
 export class ApiError extends Error {

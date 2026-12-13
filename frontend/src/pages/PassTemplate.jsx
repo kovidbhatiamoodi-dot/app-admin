@@ -11,6 +11,8 @@ import { cleanDesign, editableDesign, passGeometry, readablePassDesign, referenc
 const MAX_BYTES = 5 * 1024 * 1024;
 const TYPES = ["image/png", "image/jpeg", "image/webp"];
 const SIDES = ["right", "left"];
+// Same defaults as the app (faster and darker than the first builds).
+const WATERMARK_DEFAULTS = { speed: 5, opacity: 40, color: "#3a3a3a", size: 11 };
 
 const readDimensions = (file) =>
   new Promise((resolve, reject) => {
@@ -40,6 +42,7 @@ function CategoryDesign({ kind, categories }) {
   const [art, setArt] = useState(null); // { file, url, width, height }
   const [designDraft, setDesignDraft] = useState(null);
   const [declDraft, setDeclDraft] = useState(null);
+  const [wmDraft, setWmDraft] = useState(null);
   const [problem, setProblem] = useState("");
   const [drag, setDrag] = useState(false);
   const [busy, run] = useAction();
@@ -49,12 +52,14 @@ function CategoryDesign({ kind, categories }) {
   const input = useRef(null);
 
   useEffect(() => () => art?.url && URL.revokeObjectURL(art.url), [art]);
-  useEffect(() => { setArt(null); setDesignDraft(null); setDeclDraft(null); setProblem(""); }, [kind.key]);
+  useEffect(() => { setArt(null); setDesignDraft(null); setDeclDraft(null); setWmDraft(null); setProblem(""); }, [kind.key]);
 
   const passes = config.data?.config?.passes || {};
   const design = designDraft || editableDesign(passes.design?.[kind.key], kind);
   const decl = declDraft || { declaration: passes.declaration || "", declarationNote: passes.declarationNote || "" };
   const setDesign = (key, value) => setDesignDraft({ ...design, [key]: value });
+  const watermark = wmDraft || { ...WATERMARK_DEFAULTS, ...(passes.watermark || {}) };
+  const setWatermark = (key, value) => setWmDraft({ ...watermark, [key]: value });
 
   const choose = async (file) => {
     setProblem("");
@@ -102,6 +107,14 @@ function CategoryDesign({ kind, categories }) {
     if (ok) { setDeclDraft(null); config.reload(); }
   };
 
+  const saveWatermark = async () => {
+    const value = { ...passes, watermark: {
+      speed: Number(watermark.speed), opacity: Number(watermark.opacity), color: watermark.color, size: Number(watermark.size),
+    } };
+    const ok = await run(() => api.put("app-config/passes", { value }), "Watermark saved, live in the app now");
+    if (ok) { setWmDraft(null); config.reload(); }
+  };
+
   const live = current.data;
   const artwork = previewArtworkUrl(art?.url || live?.image_url, import.meta.env.DEV, window.location.hostname);
   const landscape = art && art.height < art.width;
@@ -118,6 +131,25 @@ function CategoryDesign({ kind, categories }) {
       subtitle="Design and publish independent text, photo, QR and declaration areas for each pass category. Updated attendee apps use this exact geometry."
     >
       <Tabs tabs={categories.map((c) => ({ value: c.key, label: c.name }))} value={kind.key} onChange={changeKind} />
+      <Card title="Moving watermark (every pass)" actions={<button className="btn btn-primary" disabled={busy || !wmDraft || !config.data} onClick={saveWatermark}>Save watermark</button>}>
+        <div className="stack">
+          <span className="muted small">The "MOOD INDIGO • MI number" text that slides across every pass (never over the QR). Applies to all categories, live on app 1.2.7 and newer.</span>
+          <label className="stack"><span>Speed: <strong>{watermark.speed} s</strong> per slide (lower = faster)</span>
+            <input type="range" min="1" max="30" step="0.5" value={watermark.speed} onChange={(e) => setWatermark("speed", Number(e.target.value))} /></label>
+          <label className="stack"><span>Darkness: <strong>{watermark.opacity}%</strong></span>
+            <input type="range" min="5" max="85" value={watermark.opacity} onChange={(e) => setWatermark("opacity", Number(e.target.value))} /></label>
+          <label className="stack"><span>Text size: <strong>{watermark.size}</strong></span>
+            <input type="range" min="8" max="20" value={watermark.size} onChange={(e) => setWatermark("size", Number(e.target.value))} /></label>
+          <label className="row">Colour <input type="color" value={watermark.color} onChange={(e) => setWatermark("color", e.target.value)} /> <code>{watermark.color}</code></label>
+          <div style={{ position: "relative", height: 56, overflow: "hidden", borderRadius: 8, background: "linear-gradient(#f8ee92, #f7a51e)" }} aria-hidden="true">
+            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", whiteSpace: "nowrap", fontFamily: "Anton, sans-serif", fontSize: watermark.size * 1.4, letterSpacing: 1, color: watermark.color, opacity: watermark.opacity / 100 }}>
+              {"MOOD INDIGO  •  MI-12345  •  ".repeat(6)}
+            </div>
+          </div>
+          {wmDraft && <div className="row"><button className="btn" onClick={() => setWmDraft(null)}>Discard changes</button>
+            <button className="btn" onClick={() => setWmDraft({ ...WATERMARK_DEFAULTS })}>Reset to default</button></div>}
+        </div>
+      </Card>
       <PassLayoutDesigner key={kind.key} kind={kind} artwork={artwork} artworkFile={art?.file} publishedTemplate={live} onPublished={() => { setArt(null); current.reload(); }} onChooseFile={choose} artworkName={art?.file.name} problem={problem} />
       <details className="legacy-pass-settings">
       <summary>Older app builds — fixed layout settings</summary>

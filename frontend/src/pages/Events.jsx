@@ -57,7 +57,9 @@ const toPayload = (f, editing) => ({
   ...(editing ? { status: f.status } : {}),
 });
 
-export default function Events() {
+// eventsOnly: the events-only login (scope "events") may add, edit and delete
+// events, nothing else, so the Live and Notify nearby tools are hidden.
+export default function Events({ eventsOnly = false }) {
   const [filters, setFilters] = useState({ q: "", status: "", category: "", page: 1 });
   const list = useLoad(() => api.get("festival-admin/events", { ...filters, limit: 50 }), [filters]);
   const [editing, setEditing] = useState(null); // {event?} | null
@@ -109,8 +111,8 @@ export default function Events() {
             { label: "", render: (e) => (
               <div className="row">
                 <button className="btn btn-small" onClick={() => setEditing({ event: e })}>Edit</button>
-                <button className="btn btn-small" onClick={() => setLiveFor(e)}>Live</button>
-                <button className="btn btn-small" onClick={() => setNotifyFor(e)}>Notify nearby</button>
+                {!eventsOnly && <button className="btn btn-small" onClick={() => setLiveFor(e)}>Live</button>}
+                {!eventsOnly && <button className="btn btn-small" onClick={() => setNotifyFor(e)}>Notify nearby</button>}
                 <button className="btn btn-small btn-danger" disabled={busy} onClick={() => remove(e)}>Delete</button>
               </div>
             ) },

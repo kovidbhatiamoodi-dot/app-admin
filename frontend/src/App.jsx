@@ -65,6 +65,14 @@ const NAV = [
   ] },
 ];
 
+// The events-only login (scope "events") sees just the Events page; the
+// backend refuses everything else for it anyway.
+const EVENTS_ONLY_NAV = [
+  { group: "Festival", items: [
+    { to: "/events", label: "Events", element: <Events eventsOnly /> },
+  ] },
+];
+
 export default function App() {
   const { pathname } = useLocation();
   const toast = useToast();
@@ -86,6 +94,9 @@ export default function App() {
   if (session === undefined) return <div className="center muted">Loading…</div>;
   if (!session) return <Login onSignedIn={setSession} />;
 
+  const eventsOnly = session.scope === "events";
+  const nav = eventsOnly ? EVENTS_ONLY_NAV : NAV;
+
   const logout = async () => {
     await auth.logout().catch(() => {});
     setSession(null);
@@ -102,7 +113,7 @@ export default function App() {
           </div>
         </div>
         <nav onClick={() => setMenuOpen(false)}>
-          {NAV.map((section) => (
+          {nav.map((section) => (
             <div key={section.group} className="nav-group">
               <div className="nav-title">{section.group}</div>
               {section.items.map((item) => (
@@ -120,6 +131,12 @@ export default function App() {
       </aside>
       <main className="content">
         <button className="btn menu-toggle" onClick={() => setMenuOpen((v) => !v)} aria-label="Menu">☰ Menu</button>
+        {eventsOnly ? (
+          <Routes>
+            <Route path="/events" element={<Events eventsOnly />} />
+            <Route path="*" element={<Navigate to="/events" replace />} />
+          </Routes>
+        ) : (
         <Routes>
           {NAV.flatMap((s) => s.items).map((item) => (
             <Route key={item.to} path={item.match || item.to} element={item.element} />
@@ -130,6 +147,7 @@ export default function App() {
           {["/passes/day/issued", "/passes/accommodation/issued"].map((path) => <Route key={path} path={path} element={<Navigate to="/passes/issued" replace />} />)}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        )}
       </main>
     </div>
   );

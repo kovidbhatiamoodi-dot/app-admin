@@ -7,10 +7,10 @@ const W = 1000;
 const H = W * PREVIEW_ASPECT;
 const QR = '111111101100000101101110101101110101100000101111111101000000000110101011010110101001101011100010110100101';
 
-function ElementContent({ element }) {
+function ElementContent({ element, qrMargin = 1 }) {
   if (element.type === 'photo' || (element.type === 'qr' && element.placeholder)) return <div style={{ width: '100%', height: '100%', background: element.background }} />;
-  // Same as the app: the code fills the box, with 1% white inside it.
-  if (element.type === 'qr') return <div style={{ background: '#fff', width: '100%', height: '100%', padding: '1%', display: 'grid', gridTemplateColumns: 'repeat(9, 1fr)' }}>
+  // Same as the app: the code fills the box, with the admin's QR margin inside it.
+  if (element.type === 'qr') return <div style={{ background: '#fff', width: '100%', height: '100%', padding: `${qrMargin}%`, display: 'grid', gridTemplateColumns: 'repeat(9, 1fr)' }}>
     {QR.slice(0, 81).split('').map((cell, i) => <i key={i} style={{ background: cell === '1' ? '#111' : '#fff' }} />)}
   </div>;
   const valueStyle = { fontSize: element.fontSize * 10, lineHeight: element.lineHeight, fontWeight: element.bold ? 700 : 400,
@@ -25,7 +25,7 @@ function ElementContent({ element }) {
   return <div style={valueStyle}>{label}<div>{element.text}</div></div>;
 }
 
-function CanvasElement({ element, selected, guides, onSelect, onChange, onOverflow }) {
+function CanvasElement({ element, selected, guides, onSelect, onChange, onOverflow, qrMargin }) {
   const content = useRef(null);
   const drag = useRef(null);
   useLayoutEffect(() => {
@@ -63,7 +63,7 @@ function CanvasElement({ element, selected, guides, onSelect, onChange, onOverfl
       const delta = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
       if (delta) { event.preventDefault(); onSelect(element.id); onChange(element.id, { x: element.x + delta[0], y: element.y + delta[1] }); }
     }}>
-    <div ref={content} className="layout-element-content"><ElementContent element={element} /></div>
+    <div ref={content} className="layout-element-content"><ElementContent element={element} qrMargin={qrMargin} /></div>
     {selected && guides && <span className="layout-selection-name">{element.name}</span>}
   </div>;
 }
@@ -73,7 +73,7 @@ function Numeric({ label, value, onChange, min = 0, max = 100, disabled = false 
     disabled={disabled} onChange={(event) => event.target.value !== '' && onChange(Number(event.target.value))} /></label>;
 }
 
-export default function PassLayoutDesigner({ kind, artwork, artworkFile, publishedTemplate, onPublished, onChooseFile, artworkName, problem }) {
+export default function PassLayoutDesigner({ kind, artwork, artworkFile, publishedTemplate, onPublished, onChooseFile, artworkName, problem, qrMargin }) {
   const [layout, setLayout] = useState(() => {
     try { return restorePreviewLayout(JSON.parse(localStorage.getItem(previewDraftKey(kind))), kind); }
     catch { return referencePreviewLayout(kind); }
@@ -145,7 +145,7 @@ export default function PassLayoutDesigner({ kind, artwork, artworkFile, publish
           <div ref={stage} className="layout-stage" style={{ aspectRatio: `1 / ${PREVIEW_ASPECT}` }}>
             <div className="layout-canvas" style={{ width: W, height: H, transform: `scale(${scale})` }}>
               {artwork ? <img className="layout-artwork" src={artwork} alt="Preview background" draggable={false} /> : <div className="layout-empty-artwork" />}
-              {layout.elements.map((element) => <CanvasElement key={element.id} element={element} selected={element.id === selection} guides={guides}
+              {layout.elements.map((element) => <CanvasElement key={element.id} element={element} qrMargin={qrMargin} selected={element.id === selection} guides={guides}
                 onSelect={setSelection} onChange={change} onOverflow={overflowHandler} />)}
             </div>
           </div>

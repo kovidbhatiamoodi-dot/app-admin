@@ -13,6 +13,7 @@ const TYPES = ["image/png", "image/jpeg", "image/webp"];
 const SIDES = ["right", "left"];
 // Same defaults as the app (faster and darker than the first builds).
 const WATERMARK_DEFAULTS = { speed: 5, opacity: 40, color: "#3a3a3a", size: 11 };
+const QR_MARGIN_DEFAULT = 1;
 
 const readDimensions = (file) =>
   new Promise((resolve, reject) => {
@@ -43,6 +44,7 @@ function CategoryDesign({ kind, categories }) {
   const [designDraft, setDesignDraft] = useState(null);
   const [declDraft, setDeclDraft] = useState(null);
   const [wmDraft, setWmDraft] = useState(null);
+  const [qrMarginDraft, setQrMarginDraft] = useState(null);
   const [problem, setProblem] = useState("");
   const [drag, setDrag] = useState(false);
   const [busy, run] = useAction();
@@ -52,7 +54,7 @@ function CategoryDesign({ kind, categories }) {
   const input = useRef(null);
 
   useEffect(() => () => art?.url && URL.revokeObjectURL(art.url), [art]);
-  useEffect(() => { setArt(null); setDesignDraft(null); setDeclDraft(null); setWmDraft(null); setProblem(""); }, [kind.key]);
+  useEffect(() => { setArt(null); setDesignDraft(null); setDeclDraft(null); setWmDraft(null); setQrMarginDraft(null); setProblem(""); }, [kind.key]);
 
   const passes = config.data?.config?.passes || {};
   const design = designDraft || editableDesign(passes.design?.[kind.key], kind);
@@ -60,6 +62,7 @@ function CategoryDesign({ kind, categories }) {
   const setDesign = (key, value) => setDesignDraft({ ...design, [key]: value });
   const watermark = wmDraft || { ...WATERMARK_DEFAULTS, ...(passes.watermark || {}) };
   const setWatermark = (key, value) => setWmDraft({ ...watermark, [key]: value });
+  const qrMargin = qrMarginDraft ?? (typeof passes.qrMargin === "number" ? passes.qrMargin : QR_MARGIN_DEFAULT);
 
   const choose = async (file) => {
     setProblem("");
@@ -115,6 +118,12 @@ function CategoryDesign({ kind, categories }) {
     if (ok) { setWmDraft(null); config.reload(); }
   };
 
+  const saveQrMargin = async () => {
+    const value = { ...passes, qrMargin: Number(qrMargin) };
+    const ok = await run(() => api.put("app-config/passes", { value }), "QR margin saved, live in the app now");
+    if (ok) { setQrMarginDraft(null); config.reload(); }
+  };
+
   const live = current.data;
   const artwork = previewArtworkUrl(art?.url || live?.image_url, import.meta.env.DEV, window.location.hostname);
   const landscape = art && art.height < art.width;
@@ -150,7 +159,15 @@ function CategoryDesign({ kind, categories }) {
             <button className="btn" onClick={() => setWmDraft({ ...WATERMARK_DEFAULTS })}>Reset to default</button></div>}
         </div>
       </Card>
-      <PassLayoutDesigner key={kind.key} kind={kind} artwork={artwork} artworkFile={art?.file} publishedTemplate={live} onPublished={() => { setArt(null); current.reload(); }} onChooseFile={choose} artworkName={art?.file.name} problem={problem} />
+      <Card title="QR margin (every pass)" actions={<button className="btn btn-primary" disabled={busy || qrMarginDraft == null || !config.data} onClick={saveQrMargin}>Save QR margin</button>}>
+        <div className="stack">
+          <span className="muted small">White space inside the QR box, around the code. 0% = the code fills the box completely. If gate scanners struggle to read passes, raise it to 3–5%. Applies to all categories, live on app 1.2.7 and newer (older builds keep 11%). The preview below shows it.</span>
+          <label className="stack"><span>Margin: <strong>{qrMargin}%</strong> of the QR box</span>
+            <input type="range" min="0" max="15" step="0.5" value={qrMargin} onChange={(e) => setQrMarginDraft(Number(e.target.value))} /></label>
+          {qrMarginDraft != null && <div className="row"><button className="btn" onClick={() => setQrMarginDraft(null)}>Discard changes</button></div>}
+        </div>
+      </Card>
+      <PassLayoutDesigner qrMargin={qrMargin} key={kind.key} kind={kind} artwork={artwork} artworkFile={art?.file} publishedTemplate={live} onPublished={() => { setArt(null); current.reload(); }} onChooseFile={choose} artworkName={art?.file.name} problem={problem} />
       <details className="legacy-pass-settings">
       <summary>Older app builds — fixed layout settings</summary>
       <div className="notice notice-info">

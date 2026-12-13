@@ -9,7 +9,8 @@ const QR = '11111110110000010110111010110111010110000010111111110100000000011010
 
 function ElementContent({ element }) {
   if (element.type === 'photo' || (element.type === 'qr' && element.placeholder)) return <div style={{ width: '100%', height: '100%', background: element.background }} />;
-  if (element.type === 'qr') return <div style={{ background: '#fff', width: '100%', height: '100%', padding: 12, display: 'grid', gridTemplateColumns: 'repeat(9, 1fr)' }}>
+  // Same as the app: the code fills the box, with 1% white inside it.
+  if (element.type === 'qr') return <div style={{ background: '#fff', width: '100%', height: '100%', padding: '1%', display: 'grid', gridTemplateColumns: 'repeat(9, 1fr)' }}>
     {QR.slice(0, 81).split('').map((cell, i) => <i key={i} style={{ background: cell === '1' ? '#111' : '#fff' }} />)}
   </div>;
   const valueStyle = { fontSize: element.fontSize * 10, lineHeight: element.lineHeight, fontWeight: element.bold ? 700 : 400,

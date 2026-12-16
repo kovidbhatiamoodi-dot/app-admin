@@ -104,3 +104,23 @@ export function accoInviteesFromCsv(text) {
     data: Object.fromEntries(Object.entries(idx).filter(([, i]) => i >= 0).map(([k, i]) => [k, (r[i] || "").trim()])),
   }));
 }
+
+// "Import from day visitor": the sheet only names people — MI number and/or
+// email, name optional. The backend takes the photo and details from their
+// day visitor application.
+export function dayVisitorRowsFromCsv(text) {
+  const rows = parseCsv(text.replace(/^﻿/, ""));
+  if (rows.length < 2) throw new Error("Add a header row and at least one person.");
+  const header = rows[0].map((h) => h.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""));
+  const col = (...names) => header.findIndex((h) => names.includes(h));
+  const idx = {
+    mi_no: col("mi_no", "mi_number", "mi", "mino", "mi_id"),
+    full_name: col("full_name", "name", "attendee", "attendee_name"),
+    email: col("email", "email_id", "e_mail", "mail", "email_address"),
+  };
+  if (idx.mi_no < 0 && idx.email < 0) throw new Error(`Needs an MI number or email column. Found: ${rows[0].join(", ")}.`);
+  return rows.slice(1).map((r, n) => ({
+    line: n + 2,
+    data: Object.fromEntries(Object.entries(idx).filter(([, i]) => i >= 0).map(([k, i]) => [k, (r[i] || "").trim()])),
+  }));
+}

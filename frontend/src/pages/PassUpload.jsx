@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
-import { passesFromCsv } from "../csv.js";
+import { dayVisitorRowsFromCsv, passesFromCsv } from "../csv.js";
 import { csvExample, uploadHint, useCategories, validity } from "../passCategories.js";
 import { Card, Field, Loading, Page, Table, Tabs, confirmAction, useAction } from "../ui.jsx";
 
@@ -29,13 +29,16 @@ function CategoryUpload({ kind, categories, onChanged }) {
   const [error, setError] = useState("");
   const [progress, setProgress] = useState(null);
   const [result, setResult] = useState(null);
+  // "Import from day visitor": the sheet has only MI number / name / email;
+  // photo and details come from the day visitor admin.
+  const [fromDv, setFromDv] = useState(false);
   const [busy, run] = useAction();
 
   let preview = null;
   let previewError = "";
   if (text.trim()) {
     try {
-      preview = passesFromCsv(text, passType, true);
+      preview = fromDv ? dayVisitorRowsFromCsv(text) : passesFromCsv(text, passType, true);
     } catch (err) {
       previewError = err.message;
     }
@@ -68,13 +71,13 @@ function CategoryUpload({ kind, categories, onChanged }) {
       for (let i = 0; i < preview.length; i += BATCH) {
         const batch = preview.slice(i, i + BATCH);
         setProgress(`Uploading ${Math.min(i + BATCH, preview.length)} of ${preview.length}…`);
-        const res = await api.post("festival-admin/passes/upload", { kind: kind.key, students: batch.map((r) => r.data) });
+        const res = await api.post("festival-admin/passes/upload", { kind: kind.key, students: batch.map((r) => r.data), ...(fromDv ? { fromDayVisitor: true } : {}) });
         const d = res.data;
         total.issued += d.issued;
         total.updated += d.updated;
         total.linked += d.linked;
         total.notLinked += d.notLinked;
-        for (const e of d.errors) total.errors.push({ line: batch[e.index]?.line, message: e.message, mi: batch[e.index]?.data.mi_no });
+        for (const e of d.errors) total.errors.push({ line: batch[e.index]?.line, message: e.message, mi: batch[e.index]?.data.mi_no || batch[e.index]?.data.email });
       }
       return total;
     }, (t) => `${t.issued + t.updated} pass(es) uploaded${t.errors.length ? `, ${t.errors.length} row(s) skipped` : ""}`);
@@ -97,11 +100,18 @@ function CategoryUpload({ kind, categories, onChanged }) {
       <Card title={`${kind.name}: what is uploaded now`} actions={<button className="btn btn-small btn-danger" disabled={busy || !(kind.uploaded + kind.issued)} onClick={clear}>Delete this CSV's passes</button>}>
         <p className="muted">{kind.uploaded} row(s) uploaded, {kind.issued} pass(es) in attendees' apps. Valid: {validity(kind)} (change it on <Link to="/passes/categories">Pass categories</Link>). Uploading again adds new people and updates existing ones; delete first to replace the whole sheet.</p>
       </Card>
-      <Card title={`1. Choose the CSV for ${kind.name} passes`} actions={<button className="btn btn-small" onClick={downloadExample}>Download example</button>}>
-        <p className="muted">{uploadHint(kind)} Photo links must start with https:// (a Cloudinary link works). Uploading the same MI number again updates that pass.</p>
+      <Card title={`1. Choose the CSV for ${kind.name} passes`} actions={!fromDv && <button className="btn btn-small" onClick={downloadExample}>Download example</button>}>
+        <Tabs
+          tabs={[{ value: "csv", label: "CSV with photo links" }, { value: "dv", label: "Import from day visitor" }]}
+          value={fromDv ? "dv" : "csv"}
+          onChange={(v) => { setFromDv(v === "dv"); setResult(null); }}
+        />
+        {fromDv
+          ? <p className="muted">Columns: MI number, name, email (only these are needed). Each person's photo, college and gender are taken from their day visitor registration; a row is matched by MI number, or by email if the MI number isn't found. Everyone in this sheet gets a "{kind.name}" pass labelled "{kind.label}". People not on the day visitor site, or with no photo there, are listed as skipped.</p>
+          : <p className="muted">{uploadHint(kind)} Photo links must start with https:// (a Cloudinary link works). Uploading the same MI number again updates that pass.</p>}
         <input type="file" accept=".csv,text/csv" onChange={(e) => readFile(e.target.files?.[0])} />
         <Field label="Or paste CSV">
-          <textarea rows={6} value={text} onChange={(e) => { setText(e.target.value); setFileName(""); setResult(null); }} placeholder={csvExample()} />
+          <textarea rows={6} value={text} onChange={(e) => { setText(e.target.value); setFileName(""); setResult(null); }} placeholder={fromDv ? "mi_no,name,email\nMI-KOV-0002,Asha Rao,asha@example.com" : csvExample()} />
         </Field>
         {(error || previewError) && <div className="notice notice-error">{error || previewError}</div>}
       </Card>
@@ -115,7 +125,13 @@ function CategoryUpload({ kind, categories, onChanged }) {
           <Table
             rowKey={(r) => r.line}
             rows={preview.slice(0, 8)}
-            columns={[
+            columns={fromDv ? [
+              { label: "Line", render: (r) => r.line, width: 60 },
+              { label: "MI no.", render: (r) => r.data.mi_no || "—" },
+              { label: "Name", render: (r) => r.data.full_name || "—" },
+              { label: "Email", render: (r) => r.data.email || "—" },
+              { label: "Photo", render: () => <span className="muted small">from day visitor</span> },
+            ] : [
               { label: "Line", render: (r) => r.line, width: 60 },
               { label: "Photo", render: (r) => (r.data.photo_url?.startsWith("https://")
                 ? <img src={r.data.photo_url} alt="" width="36" height="36" style={{ borderRadius: 6, objectFit: "cover" }} />

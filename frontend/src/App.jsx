@@ -19,6 +19,7 @@ import RoomUpload from "./pages/RoomUpload.jsx";
 import AccoPortal from "./pages/AccoPortal.jsx";
 import FestivalContent from "./pages/FestivalContent.jsx";
 import MapGroups from "./pages/MapGroups.jsx";
+import MapLabels from "./pages/MapLabels.jsx";
 import PassOpens from "./pages/PassOpens.jsx";
 import IssuedPasses from "./pages/IssuedPasses.jsx";
 import Clubs from "./pages/Clubs.jsx";
@@ -41,6 +42,7 @@ const NAV = [
     { to: "/places", label: "Places", element: <Places /> },
     { to: "/installations", label: "Map installations", element: <Installations /> },
     { to: "/map-groups", label: "Map groups", element: <MapGroups /> },
+    { to: "/map-labels", label: "Map labels", element: <MapLabels /> },
     { to: "/announcements", label: "Announcements", element: <Announcements /> },
     { to: "/notifications", label: "Push notifications", element: <Notifications /> },
   ] },

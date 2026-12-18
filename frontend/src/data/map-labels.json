@@ -1,0 +1,1222 @@
+[
+{
+"name": "A91 Eco Hub",
+"group": "Academic & offices"
+},
+{
+"name": "AB1",
+"group": "Academic & offices"
+},
+{
+"name": "AB2",
+"group": "Academic & offices"
+},
+{
+"name": "Advanced Centre for Research in Electronics",
+"group": "Academic & offices"
+},
+{
+"name": "Aerospace Department",
+"group": "Academic & offices"
+},
+{
+"name": "Aerospace Engineering (Annex) + HSS",
+"group": "Academic & offices"
+},
+{
+"name": "Applied Materials Exploration Centre",
+"group": "Academic & offices"
+},
+{
+"name": "ASPIRE Research Park",
+"group": "Academic & offices"
+},
+{
+"name": "CAD Centre",
+"group": "Academic & offices"
+},
+{
+"name": "Campus School",
+"group": "Academic & offices"
+},
+{
+"name": "CEN",
+"group": "Academic & offices"
+},
+{
+"name": "Center for Systems and Control Engineering (SysCon)",
+"group": "Academic & offices"
+},
+{
+"name": "Centifuge Facility",
+"group": "Academic & offices"
+},
+{
+"name": "Central Library",
+"group": "Academic & offices"
+},
+{
+"name": "Centre of Studies in Resources Engineering",
+"group": "Academic & offices"
+},
+{
+"name": "Chemical Engineering UG Lab",
+"group": "Academic & offices"
+},
+{
+"name": "Computer Science & Engineering Center (New)",
+"group": "Academic & offices"
+},
+{
+"name": "Convocation Hall",
+"group": "Academic & offices"
+},
+{
+"name": "COPT - Aerospace (New) Department",
+"group": "Academic & offices"
+},
+{
+"name": "Department of Bio sciences and Bio engineering",
+"group": "Academic & offices"
+},
+{
+"name": "Department of Chemical Engineering and Chemistry",
+"group": "Academic & offices"
+},
+{
+"name": "Department of Civil engineering",
+"group": "Academic & offices"
+},
+{
+"name": "Department of Electrical engineering",
+"group": "Academic & offices"
+},
+{
+"name": "Department of Metalurgical and Material Science Engineering",
+"group": "Academic & offices"
+},
+{
+"name": "Department of Physics",
+"group": "Academic & offices"
+},
+{
+"name": "Desai Sethi School of Entrepreneurship",
+"group": "Academic & offices"
+},
+{
+"name": "Earth Science Department",
+"group": "Academic & offices"
+},
+{
+"name": "Electrical Engineering (Annex)",
+"group": "Academic & offices"
+},
+{
+"name": "ENELEK Power Sine lab",
+"group": "Academic & offices"
+},
+{
+"name": "Energy Systems Lab",
+"group": "Academic & offices"
+},
+{
+"name": "Estate Office (Hostel Area)",
+"group": "Academic & offices"
+},
+{
+"name": "Fire and Safety Department",
+"group": "Academic & offices"
+},
+{
+"name": "Fluid Mechanics and fluid power lab",
+"group": "Academic & offices"
+},
+{
+"name": "Geophysical and Multi-phase Flow Lab",
+"group": "Academic & offices"
+},
+{
+"name": "GeoTechnical Engg. Lab",
+"group": "Academic & offices"
+},
+{
+"name": "Girish Gaitonde Building",
+"group": "Academic & offices"
+},
+{
+"name": "Hydraulics Lab",
+"group": "Academic & offices"
+},
+{
+"name": "Hydraulics Lab Workshop",
+"group": "Academic & offices"
+},
+{
+"name": "Industrial Design Center",
+"group": "Academic & offices"
+},
+{
+"name": "Industrial Engineering and Operations Research",
+"group": "Academic & offices"
+},
+{
+"name": "Integrated Carbon Capture, Utilisation and Storage Field Laboratory Facility",
+"group": "Academic & offices"
+},
+{
+"name": "Kendriya Vidyalaya",
+"group": "Academic & offices"
+},
+{
+"name": "Kendriya Vidyalaya Regional Office",
+"group": "Academic & offices"
+},
+{
+"name": "KReSIT",
+"group": "Academic & offices"
+},
+{
+"name": "Lecture Hall",
+"group": "Academic & offices"
+},
+{
+"name": "Lecture Hall Complex 3",
+"group": "Academic & offices"
+},
+{
+"name": "Machine Lab",
+"group": "Academic & offices"
+},
+{
+"name": "Machine Tool Lab",
+"group": "Academic & offices"
+},
+{
+"name": "Mathematics Department",
+"group": "Academic & offices"
+},
+{
+"name": "Mechanical Engineering Department",
+"group": "Academic & offices"
+},
+{
+"name": "Metal Forming Lab",
+"group": "Academic & offices"
+},
+{
+"name": "Monash Research Centre",
+"group": "Academic & offices"
+},
+{
+"name": "N3 Bay",
+"group": "Academic & offices"
+},
+{
+"name": "Old CESE Building",
+"group": "Academic & offices"
+},
+{
+"name": "OLD CSE",
+"group": "Academic & offices"
+},
+{
+"name": "Ortho Cad Lab",
+"group": "Academic & offices"
+},
+{
+"name": "PC Saxena Auditorium LT",
+"group": "Academic & offices"
+},
+{
+"name": "PG Lab (Annex)",
+"group": "Academic & offices"
+},
+{
+"name": "PHO",
+"group": "Academic & offices"
+},
+{
+"name": "Post Office",
+"group": "Academic & offices"
+},
+{
+"name": "Pre-Engineering Transit Building",
+"group": "Academic & offices"
+},
+{
+"name": "Rahul Bajaj Technology Innovation Centre",
+"group": "Academic & offices"
+},
+{
+"name": "Refrigeration and Cryogencis lab",
+"group": "Academic & offices"
+},
+{
+"name": "RM Lab",
+"group": "Academic & offices"
+},
+{
+"name": "SOM",
+"group": "Academic & offices"
+},
+{
+"name": "SRE Substation Unit",
+"group": "Academic & offices"
+},
+{
+"name": "Steam Power Lab",
+"group": "Academic & offices"
+},
+{
+"name": "Structural Evaluation & Material Testing Lab",
+"group": "Academic & offices"
+},
+{
+"name": "Thermal Hydraulic Test Facility",
+"group": "Academic & offices"
+},
+{
+"name": "Thermodynamics lab",
+"group": "Academic & offices"
+},
+{
+"name": "0th Wing of Hostel-1",
+"group": "Hostels & housing"
+},
+{
+"name": "2B - 24 (193-220)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-10 (55-60)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-11 (61-66)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-12 (67-72)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-13 (61-66)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-14 (79-84)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-15 (85-90)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-16 (91-96)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-17 (97-102)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-18 (103-108)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-2 (7-12)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-20 (115-134)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-21(135-140)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-3 (13-18)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-4 (19-24)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-5 (25-30)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-6 (31-36)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-7 (37-42)",
+"group": "Hostels & housing"
+},
+{
+"name": "2B-9 (49-54)",
+"group": "Hostels & housing"
+},
+{
+"name": "Ananta",
+"group": "Hostels & housing"
+},
+{
+"name": "Aravali",
+"group": "Hostels & housing"
+},
+{
+"name": "B - 10(39-42)",
+"group": "Hostels & housing"
+},
+{
+"name": "B - 12(47-50)",
+"group": "Hostels & housing"
+},
+{
+"name": "B - 13(51-54)",
+"group": "Hostels & housing"
+},
+{
+"name": "B - 15(59-62)",
+"group": "Hostels & housing"
+},
+{
+"name": "B - 2(7-10)",
+"group": "Hostels & housing"
+},
+{
+"name": "B - 3(11-14)",
+"group": "Hostels & housing"
+},
+{
+"name": "B - 4(15-18)",
+"group": "Hostels & housing"
+},
+{
+"name": "B - 5(19-22)",
+"group": "Hostels & housing"
+},
+{
+"name": "B - 8(31-34)",
+"group": "Hostels & housing"
+},
+{
+"name": "B - 9(35-38)",
+"group": "Hostels & housing"
+},
+{
+"name": "B -7(27-30)",
+"group": "Hostels & housing"
+},
+{
+"name": "B-11(43-46)",
+"group": "Hostels & housing"
+},
+{
+"name": "B-14 (55- 58)",
+"group": "Hostels & housing"
+},
+{
+"name": "B-17 (67-72)",
+"group": "Hostels & housing"
+},
+{
+"name": "B-18 (73-74)",
+"group": "Hostels & housing"
+},
+{
+"name": "B-19 Jayantia Building (75-98)",
+"group": "Hostels & housing"
+},
+{
+"name": "B-2 (7-10)",
+"group": "Hostels & housing"
+},
+{
+"name": "B1 (1-6)",
+"group": "Hostels & housing"
+},
+{
+"name": "B16(63-66)",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 1 (Directors Bungalow)",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 10",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 11",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 12",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 13",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 14",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 15",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 16",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 17",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 18",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 19",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 2",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 3",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 4",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 5",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 6",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 7",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 8",
+"group": "Hostels & housing"
+},
+{
+"name": "Bungalow 9",
+"group": "Hostels & housing"
+},
+{
+"name": "C-10 (61-66)",
+"group": "Hostels & housing"
+},
+{
+"name": "C-11 (67-72)",
+"group": "Hostels & housing"
+},
+{
+"name": "C-12 (73-78)",
+"group": "Hostels & housing"
+},
+{
+"name": "C-13 (79-84)",
+"group": "Hostels & housing"
+},
+{
+"name": "C-14 (85-90)",
+"group": "Hostels & housing"
+},
+{
+"name": "C-16 (97 -102)",
+"group": "Hostels & housing"
+},
+{
+"name": "C-6 (37 -42)",
+"group": "Hostels & housing"
+},
+{
+"name": "C-7 (43 -48)",
+"group": "Hostels & housing"
+},
+{
+"name": "C-8 (49-54)",
+"group": "Hostels & housing"
+},
+{
+"name": "C-9 (55-60)",
+"group": "Hostels & housing"
+},
+{
+"name": "C14 (85-90)",
+"group": "Hostels & housing"
+},
+{
+"name": "C15 (91-96)",
+"group": "Hostels & housing"
+},
+{
+"name": "C18 (109-114)",
+"group": "Hostels & housing"
+},
+{
+"name": "CSRE Building",
+"group": "Hostels & housing"
+},
+{
+"name": "CTR Building 19 (115-126)",
+"group": "Hostels & housing"
+},
+{
+"name": "CTR Building 20 (127-138)",
+"group": "Hostels & housing"
+},
+{
+"name": "DRDO (101-104, 201-204, 301-304, 401-404)",
+"group": "Hostels & housing"
+},
+{
+"name": "H-15 Wing B",
+"group": "Hostels & housing"
+},
+{
+"name": "H1 - 5 (49 - 60)",
+"group": "Hostels & housing"
+},
+{
+"name": "H1 - 6 - (61 - 72)",
+"group": "Hostels & housing"
+},
+{
+"name": "H1 - 7 (73 - 84)",
+"group": "Hostels & housing"
+},
+{
+"name": "H1 - 8 - (85-96)",
+"group": "Hostels & housing"
+},
+{
+"name": "H1 10 (109-120)",
+"group": "Hostels & housing"
+},
+{
+"name": "H1 11 (121-134)",
+"group": "Hostels & housing"
+},
+{
+"name": "H1 9 (97-108)",
+"group": "Hostels & housing"
+},
+{
+"name": "H1 BB (1-26)",
+"group": "Hostels & housing"
+},
+{
+"name": "H1-1 (1-12)",
+"group": "Hostels & housing"
+},
+{
+"name": "H1-14 (169-176)(1A-2A)",
+"group": "Hostels & housing"
+},
+{
+"name": "H1-2 (13-24)",
+"group": "Hostels & housing"
+},
+{
+"name": "H1-3 (25-36)",
+"group": "Hostels & housing"
+},
+{
+"name": "H1-4 (37-48)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2 24 (185-192)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2 24 (193-200)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2 26 (201-208)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2 27 (209-216)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2 BB (1-18)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-1 (1-8)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-10 (73-80)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-11 (81-88)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-12 (89-96)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-13 (97-104)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-14 (105-112)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-15 (113-120)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-16 (121-128)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-2 (9-16)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-29 (233-248)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-3 (17-24)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-4 (25-32)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-5 (33-40)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-6 (57-64)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-7 (49-56)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-8 (57-64)",
+"group": "Hostels & housing"
+},
+{
+"name": "H2-9 (65-72)",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 1",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 11",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 12",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 12 D",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 13",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 14 A",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 14 B",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 14 C",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 15 C",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 15A",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 16 A",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 16 A Wing",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 16 B Wing",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 17",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 18",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 19",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 2",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 21",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 3",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 4",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 5 A",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 5 B",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 5 C",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 6 A",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 6 B",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 6 C",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 7",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 8",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 9 A",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 9 B",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel 9 C",
+"group": "Hostels & housing"
+},
+{
+"name": "Hostel No 10",
+"group": "Hostels & housing"
+},
+{
+"name": "Jal Vihar Guest House",
+"group": "Hostels & housing"
+},
+{
+"name": "KV-1 (KV1-KV5)",
+"group": "Hostels & housing"
+},
+{
+"name": "KV-2 (KV6-KV11)",
+"group": "Hostels & housing"
+},
+{
+"name": "Married Research Scholar's Building",
+"group": "Hostels & housing"
+},
+{
+"name": "MW 1",
+"group": "Hostels & housing"
+},
+{
+"name": "MW 2",
+"group": "Hostels & housing"
+},
+{
+"name": "Nilgiri (268-326)",
+"group": "Hostels & housing"
+},
+{
+"name": "Padmavihar Guest House",
+"group": "Hostels & housing"
+},
+{
+"name": "Project staff reisdence",
+"group": "Hostels & housing"
+},
+{
+"name": "QIP -1 (1-16)",
+"group": "Hostels & housing"
+},
+{
+"name": "QIP -2 (17-35)",
+"group": "Hostels & housing"
+},
+{
+"name": "Reading Room 1",
+"group": "Hostels & housing"
+},
+{
+"name": "Reading Room 2",
+"group": "Hostels & housing"
+},
+{
+"name": "Sahyadri(151-168)",
+"group": "Hostels & housing"
+},
+{
+"name": "SAMEER Scientist Hostel",
+"group": "Hostels & housing"
+},
+{
+"name": "Satpura (123-146)",
+"group": "Hostels & housing"
+},
+{
+"name": "Shivalik (187-240)",
+"group": "Hostels & housing"
+},
+{
+"name": "Staff Hostel",
+"group": "Hostels & housing"
+},
+{
+"name": "Staff Hostel Annexe",
+"group": "Hostels & housing"
+},
+{
+"name": "Tansa House",
+"group": "Hostels & housing"
+},
+{
+"name": "Tulsi A Wing",
+"group": "Hostels & housing"
+},
+{
+"name": "Tulsi B Wing",
+"group": "Hostels & housing"
+},
+{
+"name": "Tulsi C Wing",
+"group": "Hostels & housing"
+},
+{
+"name": "Type 1 - 10(109-120)",
+"group": "Hostels & housing"
+},
+{
+"name": "Type 1 - 22 (310 - 321)",
+"group": "Hostels & housing"
+},
+{
+"name": "Type1 -13 (145-156)",
+"group": "Hostels & housing"
+},
+{
+"name": "Type1 -14 (157-168)",
+"group": "Hostels & housing"
+},
+{
+"name": "Type1 -16 (181-192)",
+"group": "Hostels & housing"
+},
+{
+"name": "Type1 -8 (85-96)",
+"group": "Hostels & housing"
+},
+{
+"name": "Type1 -9 (97-108)",
+"group": "Hostels & housing"
+},
+{
+"name": "Type1- 6 (61-72)",
+"group": "Hostels & housing"
+},
+{
+"name": "Type1-20 (290-309)",
+"group": "Hostels & housing"
+},
+{
+"name": "Type1-7 (73-84)",
+"group": "Hostels & housing"
+},
+{
+"name": "VanVihar",
+"group": "Hostels & housing"
+},
+{
+"name": "Vidya Nivas",
+"group": "Hostels & housing"
+},
+{
+"name": "Vindhya",
+"group": "Hostels & housing"
+},
+{
+"name": "White House A",
+"group": "Hostels & housing"
+},
+{
+"name": "White House B",
+"group": "Hostels & housing"
+},
+{
+"name": "Department of Energy Science and Engineering",
+"group": "Landmarks"
+},
+{
+"name": "Gymkhana Ground",
+"group": "Landmarks"
+},
+{
+"name": "National Centre for Aerospace Innovation and Research",
+"group": "Landmarks"
+},
+{
+"name": "2B- 22 (141 -164)",
+"group": "Other buildings"
+},
+{
+"name": "Academic Science Block-1",
+"group": "Other buildings"
+},
+{
+"name": "Academic Science Block-2",
+"group": "Other buildings"
+},
+{
+"name": "Barber Shop (Market Gate)",
+"group": "Other buildings"
+},
+{
+"name": "Cycle Repair Shop (Market Gate)",
+"group": "Other buildings"
+},
+{
+"name": "Engineering Office",
+"group": "Other buildings"
+},
+{
+"name": "Estate Office (Central Area)",
+"group": "Other buildings"
+},
+{
+"name": "F1 Shed , Virtual Labs",
+"group": "Other buildings"
+},
+{
+"name": "Fruit and Vegetable Shop (Market Gate)",
+"group": "Other buildings"
+},
+{
+"name": "Gowshala",
+"group": "Other buildings"
+},
+{
+"name": "Green House Lab",
+"group": "Other buildings"
+},
+{
+"name": "Gulmohar",
+"group": "Other buildings"
+},
+{
+"name": "Gymkhana",
+"group": "Other buildings"
+},
+{
+"name": "H1-12 (135 -151)",
+"group": "Other buildings"
+},
+{
+"name": "H1-13 (152 -168)",
+"group": "Other buildings"
+},
+{
+"name": "Hillside Community Hall",
+"group": "Other buildings"
+},
+{
+"name": "Himadri",
+"group": "Other buildings"
+},
+{
+"name": "Hospital",
+"group": "Other buildings"
+},
+{
+"name": "Hostel-1, 22kV Sub-station",
+"group": "Other buildings"
+},
+{
+"name": "Indoor Badminton Court",
+"group": "Other buildings"
+},
+{
+"name": "Indoor Basketball Court",
+"group": "Other buildings"
+},
+{
+"name": "Lake Side Gate (Gate 1)",
+"group": "Other buildings"
+},
+{
+"name": "Lakeside Community Hall",
+"group": "Other buildings"
+},
+{
+"name": "Main Gate (Gate 2)",
+"group": "Other buildings"
+},
+{
+"name": "Main Power House",
+"group": "Other buildings"
+},
+{
+"name": "Market Gate (Gate 3)",
+"group": "Other buildings"
+},
+{
+"name": "Medical Shop (Market Gate)",
+"group": "Other buildings"
+},
+{
+"name": "Nandan Nilekani Main Building",
+"group": "Other buildings"
+},
+{
+"name": "New SAC",
+"group": "Other buildings"
+},
+{
+"name": "Padmavati Devi Temple",
+"group": "Other buildings"
+},
+{
+"name": "Popular Book Shop",
+"group": "Other buildings"
+},
+{
+"name": "SAC",
+"group": "Other buildings"
+},
+{
+"name": "Shri Hanuman Mandir Hillside",
+"group": "Other buildings"
+},
+{
+"name": "SITAC",
+"group": "Other buildings"
+},
+{
+"name": "Society for Applied Microwave Electronics Engineering & Research",
+"group": "Other buildings"
+},
+{
+"name": "Type1 -17 (193 -208)",
+"group": "Other buildings"
+},
+{
+"name": "Type1 -18 (209 -224)",
+"group": "Other buildings"
+},
+{
+"name": "Vihar House (HPS1-HPS46)",
+"group": "Other buildings"
+},
+{
+"name": "Viktor Menezes Convention Centre",
+"group": "Other buildings"
+},
+{
+"name": "Badminton Court,Hostel 18",
+"group": "Sports"
+},
+{
+"name": "basketball court",
+"group": "Sports"
+},
+{
+"name": "Football field",
+"group": "Sports"
+},
+{
+"name": "H2 Cricket Ground",
+"group": "Sports"
+},
+{
+"name": "H3 Badminton Court",
+"group": "Sports"
+},
+{
+"name": "H3 Cricket Ground",
+"group": "Sports"
+},
+{
+"name": "H3 football ground",
+"group": "Sports"
+},
+{
+"name": "Hockey Ground",
+"group": "Sports"
+},
+{
+"name": "Swimming Pool",
+"group": "Sports"
+},
+{
+"name": "Tennis Courts",
+"group": "Sports"
+}
+]
